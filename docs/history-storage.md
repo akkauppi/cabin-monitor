@@ -12,6 +12,9 @@ both `at` and `until`; stored-summary charts use those boundaries when deciding
 whether points are consecutive. Stored hourly/daily summaries assign a five-minute
 window by its last valid measurement time. Individual sample timestamps within a window are not stored,
 so a window crossing an hour or midnight is not split between buckets.
+The repeated autumn hour produces two separate UTC hourly summaries. Both
+contribute to the same 25-hour local day. Detailed timestamps show the UTC
+offset, distinguishing the two local `03:30` labels without moving either point.
 
 Detailed history groups by the recorded **collection window end**, shared by
 sensors on the same bridge. It filters the requested range by actual observation

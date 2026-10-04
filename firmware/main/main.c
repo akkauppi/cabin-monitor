@@ -21,6 +21,7 @@
 #include "freertos/task.h"
 #include "esp_event.h"
 #include "esp_http_client.h"
+#include "upload_schedule.h"
 #include "esp_crt_bundle.h"
 #include "esp_log.h"
 #include "esp_netif.h"
@@ -712,7 +713,8 @@ static void upload_task(void *arg) {
     cabin_storage_batch_t batch;
     response_t response;
     unsigned backoff = 5;
-    uint64_t attempt_at = 0, config_at = 0, last_fresh = 0;
+    cabin_upload_schedule_t upload_schedule = {0};
+    uint64_t config_at = 0, last_fresh = 0;
     bool recovering = true;
     cloud_discovery_session_t cloud_discovery = {0};
     uint64_t discovery_at = 0;
@@ -729,7 +731,8 @@ static void upload_task(void *arg) {
         cabin_config_t c = configuration();
         if (!has_config || c.local_only || !atomic_load(&wifi_up)) {
             recovering = true;
-            attempt_at=health_at=config_at=discovery_at=0;
+            upload_schedule = (cabin_upload_schedule_t){0};
+            health_at=config_at=discovery_at=0;
             continue;
         }
         cabin_clock_t clock = clock_snapshot();
@@ -741,7 +744,7 @@ static void upload_task(void *arg) {
         if (cabin_config_enrolled(&c) && now >= discovery_at) {
             bool changed = false;
             bool ok = poll_cloud_discovery(&c, &response, &cloud_discovery, &changed);
-            if (changed) { config_at = 0; attempt_at = 0; }
+            if (changed) { config_at = 0; upload_schedule.attempt_at_ms = 0; }
             unsigned delay = cloud_discovery.request_id[0] ? 5 : 30;
             if (ok) discovery_backoff = 30;
             else {
@@ -763,7 +766,9 @@ static void upload_task(void *arg) {
             health_at=millis()+(uint64_t)delay*1000;
             now=millis();
         }
-        if (now < attempt_at) continue;
+        cabin_storage_health_t before_upload = cabin_storage_health();
+        if (!cabin_upload_due(&upload_schedule, now, before_upload.ready, before_upload.depth)) continue;
+        upload_schedule.wake_on_records = false;
         memset(&response, 0, sizeof response);
         bool success = false, progress = false;
         if (!cabin_config_enrolled(&c)) {
@@ -775,7 +780,7 @@ static void upload_task(void *arg) {
             if (recovering && (!last_fresh || now - last_fresh >= 60000)) {
                 if (!flush_fresh_window()) {
                     atomic_store(&backend_status, 2);
-                    attempt_at = millis() + 5000;
+                    upload_schedule.attempt_at_ms = millis() + 5000;
                     continue; /* Never let backlog win a failed fresh flush. */
                 }
                 last_fresh = millis();
@@ -798,11 +803,14 @@ static void upload_task(void *arg) {
         if (success) backoff = 5;
         else backoff = backoff < 150 ? backoff * 2 : 300;
         cabin_storage_health_t health = cabin_storage_health();
-        unsigned delay = success ? ((progress && health.depth) ? 2 : c.interval_seconds) : backoff;
-        if (success && !atomic_load(&upload_acknowledged) && delay>30) delay=30;
-        if (response.status == 401 || response.status == 403) delay = 600;
-        if (response.retry_after > delay) delay = response.retry_after;
-        attempt_at = millis() + (uint64_t)delay * 1000 + esp_random() % 1000;
+        cabin_upload_result_t schedule_result = {
+            .success = success, .progress = progress,
+            .acknowledged = atomic_load(&upload_acknowledged),
+            .pending_records = health.depth, .interval_seconds = c.interval_seconds,
+            .backoff_seconds = backoff, .retry_after_seconds = response.retry_after,
+            .http_status = response.status, .jitter_ms = esp_random() % 1000
+        };
+        cabin_upload_reschedule(&upload_schedule, millis(), &schedule_result);
         recovering = !success || !atomic_load(&upload_acknowledged);
         memset(&c, 0, sizeof c);
     }

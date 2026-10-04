@@ -2,7 +2,7 @@
 
 Updated **4 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
 
-## Current release: 0.4.3
+## Bench release: 0.4.3
 
 [Release evidence](evidence/unattended-20261004.json) records hashes, test scope and deployment versions. The full application run passed 67 tests; a later focused operations run passed six, including one new sensor-replacement case. Ten Playwright cases, 18 Python tests and TypeScript/Svelte checks passed. The signed firmware and web builds passed.
 
@@ -72,6 +72,41 @@ See [dated latest-point evidence](evidence/chart-latest-20261004.json). A genuin
 trailing margin still represents the time since the last received observation;
 the web chart cannot show measurements the bridge has not uploaded yet.
 
+## Upload timing and autumn clock change, 4 October 2026
+
+The evening audit on firmware 0.4.3 inspected 125 windows per sensor during the
+unattended boot. Collection boundaries stayed 300 seconds apart, but upload
+receipts were a median 308 seconds apart. Window-to-receipt delay ranged from
+4 to 307 seconds. The family API matched the database, server time agreed with
+the checking computer, and the bridge reported no lost/quarantined records.
+Waiting occupied about 17% of the audited intervals before browser polling.
+
+Firmware 0.4.4 wakes the uploader when new durable records appear after a
+successful drain. A 24-hour scheduling model at both 60- and 300-second cadences
+checks that HTTP durations do not accumulate, while preserving retry,
+authentication, Retry-After, startup and backlog deadlines. The full firmware
+host suite passed. The exact ESP32-S3 build passed with ESP-IDF v5.5.2, retained
+62% app-slot space, and its signature and retained catalog assets were verified.
+
+All **71 application tests** passed, including repeated autumn-hour ingestion,
+idempotent replay, separate hourly extrema, a 25-hour daily summary and correct
+latest-reading order. Existing clock tests also cover the 23-hour spring day and
+UTC continuity on the firmware. All **16 browser tests**, TypeScript/Svelte checks
+and the web build passed. Both owner and family tests inspect the repeated
+03:30 hour at phone width; the two timestamps show different UTC offsets and
+retain their actual chart positions. A live family browser verified the deployed
+offset labels, all four series and no overflow or browser errors.
+
+The owner authorized OTA, and 0.4.4 was installed and confirmed at **23:49
+Europe/Helsinki**. All four sensors supplied dated measurements from the new
+boot, the ELF identity matched, and the bridge reported healthy storage/BLE/display,
+zero loss/quarantine and no active alerts. Initial current-boot readings reached
+the cloud 5–7 seconds after measurement. By 23:59, two full windows per sensor
+had closed exactly 300 seconds apart and reached the cloud 7 and 5 seconds
+after closing. The queue was empty and loss/quarantine remained zero.
+Timings are recorded in [the dated evidence](evidence/upload-timing-20261004.json). Short post-update
+observations do not establish long-term timing or physical DST acceptance.
+
 ## Physical recovery and unattended start
 
 | Test                  | Observed result                                                                                                                                   |
@@ -82,7 +117,7 @@ the web chart cannot show measurements the bridge has not uploaded yet.
 | Successful OTA        | A new request validated 0.4.2; final 0.4.3 also validated with a current-boot dated measurement acknowledgement                                   |
 | Final external supply | Owner removed battery and power-cycled; cloud confirmed a new power-on boot, four current-boot measurements, empty queue and zero loss/quarantine |
 
-The external-supply test started the unattended run around **13:03 Europe/Helsinki on 4 October 2026**. At 13:05 all four readings were fresh and no alerts active. [Start evidence](evidence/unattended-start-20261004.json). The 48–72-hour soak and 1–3-month field run remain in progress, not passed.
+The external-supply test started the unattended run around **13:03 Europe/Helsinki on 4 October 2026**. At 13:05 all four readings were fresh and no alerts active. [Start evidence](evidence/unattended-start-20261004.json). The 48–72-hour continuous soak restarts at the 0.4.4 confirmation at 23:49 that evening. The soak and overall 1–3-month field run remain in progress, not passed.
 
 USB provisioning/cloud enrollment, the on-screen Wi-Fi QR, Android association/DHCP and timeout, real BLE reception, readable Finnish values and KEY cycling have physical evidence. The original Android portal request reset exposed an IPv4-mapped IPv6 check defect; its host-tested correction still needs a physical browser retest. See [provisioning](provisioning.md).
 

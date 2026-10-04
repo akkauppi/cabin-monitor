@@ -7,7 +7,7 @@
   import FamilySettings from './FamilySettings.svelte';
   import StorageSettings from './StorageSettings.svelte';
   import Operations from './Operations.svelte';
-  import { value, clockQuality } from './format';
+  import { value, clockQuality, dateTime } from './format';
   import { freshness } from './freshness';
   import GatewayConfiguration from './GatewayConfiguration.svelte';
   type Current = {
@@ -60,11 +60,7 @@
   const val = (n: number | null | undefined, digits = 1) => value(n, digits);
   function localTime(at: number | null | undefined) {
     if (at == null) return 'Aika tuntematon';
-    return new Intl.DateTimeFormat('fi-FI', {
-      timeZone: data?.site.timezone ?? 'Europe/Helsinki',
-      dateStyle: 'medium',
-      timeStyle: 'medium',
-    }).format(at * 1000);
+    return dateTime(at, data?.site.timezone ?? 'Europe/Helsinki', true);
   }
   async function refresh() {
     if (inFlight || document.hidden) return;

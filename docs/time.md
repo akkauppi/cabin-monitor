@@ -35,6 +35,24 @@ Do not bypass TLS certificate validation when time is unknown. Network-time boot
 
 ## Validation
 
+The backend stores hourly buckets by UTC and daily summaries by the site's
+`Europe/Helsinki` calendar boundaries. On 25 October 2026, `03:30 UTC+3` and
+`03:30 UTC+2` are different instants and different hourly buckets; both contribute
+to the same 25-hour daily summary. Spring days can contain 23 hours. Minima,
+maxima, counts and sums include the actual observations in those boundaries.
+The graph is positioned by UTC timestamps, and detailed timestamps and short
+chart-axis labels include the UTC offset to distinguish the repeated hour.
+The dashboard's age calculations use server UTC, not local clock labels.
+The scheduled Finnish change is 04:00 back to 03:00 on 25 October; see the
+[2026 Traficom notice](https://www.traficom.fi/files/media/file/TM_2026_8_FI_0.pdf).
+
+The Node tests cover both day lengths, repeated-hour ingestion/retries,
+separate hourly extrema, the combined daily summary, latest-reading ordering
+and freshness across the autumn transition. Browser tests exercise repeated-hour
+inspection in both owner and family views at phone width. The firmware tests
+below check UTC continuity at both 2026 transitions. These are automated
+transition tests; the unattended device has not yet crossed the autumn change.
+
 Run:
 
 ```sh

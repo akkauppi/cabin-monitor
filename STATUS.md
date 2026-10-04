@@ -4,20 +4,25 @@ Updated **4 October 2026**. This page describes the current implementation and l
 
 ## Running installation
 
-| Item                     | Verified state                                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Bridge                   | Waveshare ESP32-S3-RLCD-4.2, ESP32-S3, 16 MiB flash, 8 MiB PSRAM                                            |
-| Firmware                 | **0.4.3**, authenticated signed OTA, confirmed by device and cloud                                          |
-| Sensors                  | Four configured and reporting; five per site is the tested limit                                            |
-| Cloud                    | Gateway, owner dashboard and family Workers; D1 migrations **0001–0007** applied                            |
-| Power/test               | External supply, unattended for a planned 1–3 months                                                        |
-| Test start               | Approximately **13:03 Europe/Helsinki, 4 October 2026**                                                     |
-| Cold start               | Battery removed for power cycle; cloud reported a new boot and `ESP_RST_POWERON`                            |
-| Last acceptance snapshot | 13:05: all four readings from the new boot, oldest 12 seconds; queue/loss/quarantine zero; no active alerts |
+| Item                     | Verified state                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| Bridge                   | Waveshare ESP32-S3-RLCD-4.2, ESP32-S3, 16 MiB flash, 8 MiB PSRAM                           |
+| Firmware                 | **0.4.4**, authenticated signed OTA, confirmed by device and cloud at 23:49 on 4 October   |
+| Sensors                  | Four configured and reporting; five per site is the tested limit                           |
+| Cloud                    | Gateway, owner dashboard and family Workers; D1 migrations **0001–0007** applied           |
+| Power/test               | External supply, unattended for a planned 1–3 months                                       |
+| Test start               | Approximately **13:03 Europe/Helsinki, 4 October 2026**                                    |
+| Cold start               | Battery removed for power cycle; cloud reported a new boot and `ESP_RST_POWERON`           |
+| Last acceptance snapshot | 23:49: all four readings from the 0.4.4 boot; queue/loss/quarantine zero; no active alerts |
 
 The owner reported WLAN and cloud OK. [Power-cycle evidence](docs/evidence/unattended-start-20261004.json) confirms the cloud side. Whether the battery was reinstalled afterward was not specified. This is a dated acceptance snapshot, not a claim that the device is currently online whenever this document is read.
 
-The initial 48–72-hour soak reaches its milestones around 13:03 on **6–7 October**. It remains in progress until the elapsed period and health/history records have been reviewed. Use [unattended operation](docs/unattended-test.md) for the checks. Avoid introducing unrelated deployment changes during the baseline test.
+The firmware 0.4.4 update restarts the continuous 48–72-hour soak from its
+confirmation at **23:49 on 4 October**, reaching those milestones around 23:49
+on **6–7 October**. The overall field test still began at 13:03. Neither interval
+is complete until elapsed time and health/history records have been reviewed.
+Use [unattended operation](docs/unattended-test.md) for the checks. Avoid
+introducing unrelated deployment changes during the baseline test.
 
 ## Implemented behavior
 
@@ -42,21 +47,36 @@ inspection period. The current-period chart follows new readings, preserves an
 older inspected point, retries failed refreshes and advances during an outage;
 browsing historical ranges pauses following. [Latest-point evidence](docs/evidence/chart-latest-20261004.json).
 
+The evening investigation found a separate firmware scheduling issue: collection
+remained on 300-second boundaries while uploads arrived a median 308 seconds
+apart. Completed windows waited 4–307 seconds before reaching the cloud, causing
+frequent **Odottaa päivitystä** labels. Firmware 0.4.4 wakes a successfully drained
+uploader when new durable records are available; retry and backlog deadlines
+remain enforced. It was installed and confirmed through authorized OTA while
+unattended. Observation timestamps, warning thresholds, database schema and
+journal/configuration formats were unchanged. [Upload timing and OTA evidence](docs/evidence/upload-timing-20261004.json).
+
+UTC storage and monotonic firmware timers remain independent of daylight-saving
+changes. Tests cover separate repeated-hour summaries, one 25-hour autumn day,
+23-hour spring days and latest-reading order. Owner/family timestamps now show
+the UTC offset so the two local 03:30 readings are distinguishable. The physical
+autumn transition remains in the future; see [clock validation](docs/time.md).
+
 ## Verification completed
 
-| Check                      | Result and scope                                                                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web/backend                | 69 tests passed in the full run after the chart correction                                                                                                    |
-| Browser                    | Twelve existing cases passed; two new owner/family live-history cases passed after the final adjustment; deployed family endpoint/refresh verification passed |
-| TypeScript/Svelte          | Zero errors or warnings; application build passed                                                                                                             |
-| Python tools               | 18 tests passed: five setup/backup and 13 USB client tests                                                                                                    |
-| Firmware host              | Parser, clock/RTC model, journal power-cut model, actor selection, discovery, setup QR/socket and Finnish views passed; wire/schema and ACK suites passed     |
-| Firmware target            | Signed 0.4.3 built with pinned ESP-IDF v5.5.2; image fits with 62% app-slot space free                                                                        |
-| Watchdog on device         | Suspended uploader caused task-watchdog reset; cloud recovery in 66.9 seconds                                                                                 |
-| Wi-Fi on device            | 90-second interruption recovered in 93.2 seconds, same boot, measurements continued                                                                           |
-| OTA on device              | Pending candidate restarted and rolled back; a new request succeeded; final 0.4.3 confirmed after a dated current-boot upload                                 |
-| External-supply cold start | Passed with battery disconnected; all four current-boot readings verified in cloud                                                                            |
-| Backup rehearsal           | Private database snapshots restored locally with integrity/content checks; full-flash backup retained privately                                               |
+| Check                      | Result and scope                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web/backend                | 71 tests passed, including repeated-hour ingestion, retries, extrema and latest-reading order                                                             |
+| Browser                    | All 16 cases passed, including owner/family repeated-hour inspection and existing live-history tests; deployed family phone-width verification passed     |
+| TypeScript/Svelte          | Zero errors or warnings; application build passed                                                                                                         |
+| Python tools               | 18 tests passed: five setup/backup and 13 USB client tests                                                                                                |
+| Firmware host              | Parser, clock/RTC model, journal power-cut model, actor selection, discovery, setup QR/socket and Finnish views passed; wire/schema and ACK suites passed |
+| Firmware target            | Signed 0.4.4 built with pinned ESP-IDF v5.5.2; signature verified; image fits with 62% app-slot space free                                                |
+| Watchdog on device         | Suspended uploader caused task-watchdog reset; cloud recovery in 66.9 seconds                                                                             |
+| Wi-Fi on device            | 90-second interruption recovered in 93.2 seconds, same boot, measurements continued                                                                       |
+| OTA on device              | Earlier bench rollback passed; unattended 0.4.4 confirmed after dated measurements from the new boot                                                      |
+| External-supply cold start | Passed with battery disconnected; all four current-boot readings verified in cloud                                                                        |
+| Backup rehearsal           | Private database snapshots restored locally with integrity/content checks; full-flash backup retained privately                                           |
 
 See [release evidence](docs/evidence/unattended-20261004.json) and the [validation ledger](docs/validation.md). Compiled code, simulations and browser screenshots do not substitute for physical or elapsed-time evidence.
 

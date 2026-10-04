@@ -54,6 +54,11 @@ jaksoja ei täytetä keksityillä arvoilla. Tuntemattoman kellon mittauksia ei
 sijoiteta aikajanalle. Historia alkaa anturin lisäämisestä; aikaisempia
 mittauksia ei voida palauttaa jälkikäteen.
 
+Ajat näkyvät mökin aikavyöhykkeellä. Ajan yhteydessä näkyvä **UTC+3** tarkoittaa
+kesäaikaa ja **UTC+2** normaaliaikaa. Syksyn kellonsiirrossa sama kellonaika
+esiintyy kahdesti, mutta kuvaajan pisteet ja tuntitiedot pysyvät erillisinä.
+Kyseinen vuorokausi sisältää 25 tuntia ja kevään siirtymäpäivä 23 tuntia.
+
 ## Mittausten tuoreus
 
 Verkkonäkymä käyttää palvelimen aikaa ja näyttää mittauksen todellisen iän.
@@ -62,6 +67,12 @@ Viiden minuutin lähetysvälillä **Tuore** kattaa enintään seitsemän minuutt
 yli yksitoista minuuttia. Näin lähetysviive ja selaimen minuutin päivitysväli
 eivät heti aiheuta vanhentumisvaroitusta. Laitteen paikallinen viiden minuutin
 raja säilyy, koska sillä on pääsy suoriin BLE-mittauksiin.
+
+Ohjelmistoversiossa 0.4.4 S3 lähettää valmiin mittausjakson heti, kun se on
+tallennettu lähetysjonoon ja yhteys toimii. Näin lähetysajastin ei vähitellen
+jää jälkeen mittausjaksoista. Tavallinen keruuväli on edelleen viisi minuuttia,
+ja selain tarkistaa uudet tiedot minuutin välein. Todellinen yhteyskatko tai
+lähetyksen uudelleenyritys voi yhä aiheuttaa odotustilan.
 
 ## Aloitusnäytön kuvake ja tallennustila
 

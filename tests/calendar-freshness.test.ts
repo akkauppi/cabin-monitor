@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendarDay } from '../packages/backend/calendar';
 import { freshness } from '../apps/dashboard/src/freshness';
+import { dateTime } from '../apps/dashboard/src/format';
 import { observationSchema } from '../packages/contracts/index';
 import fixture from '../packages/contracts/fixtures/ingest-v1.json' with { type: 'json' };
 
@@ -39,4 +40,26 @@ test('browser freshness accounts for cadence, but cannot be refreshed by receipt
     'Ei tietoa',
   );
   assert.equal(freshness(null, at, 300), 'Ei tietoa');
+});
+
+test('the repeated Finnish autumn hour has distinct labels and elapsed-time freshness', () => {
+  const summer = timestamp('2026-10-25T00:30:00Z');
+  const winter = timestamp('2026-10-25T01:30:00Z');
+  assert.match(dateTime(summer), /03\.30.*UTC\+3/);
+  assert.match(dateTime(winter), /03\.30.*UTC\+2/);
+  assert.notEqual(dateTime(summer), dateTime(winter));
+  assert.deepEqual(
+    calendarDay(summer, 'Europe/Helsinki'),
+    calendarDay(winter, 'Europe/Helsinki'),
+  );
+  const record = observationSchema.parse(fixture.records[0]);
+  record.last_measurement_at = timestamp('2026-10-25T00:59:00Z');
+  assert.equal(
+    freshness(record, timestamp('2026-10-25T01:01:00Z'), 300),
+    'Tuore',
+  );
+  assert.equal(
+    freshness(record, timestamp('2026-10-25T01:11:00Z'), 300),
+    'Vanhentunut',
+  );
 });

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "diagnosed_at": "2026-10-04T20:29:52.024945+00:00",
+  "scope": "Four configured sensors during the current unattended boot; read-only cloud audit.",
+  "before": {
+    "firmware": "0.4.3",
+    "uptime_hours": 10.43,
+    "health_samples": 126,
+    "hardware_healthy": true,
+    "data_loss_count": 0,
+    "quarantined_records": 0,
+    "maximum_queue_depth": 4,
+    "family_matches_database": true,
+    "family_time_vs_local_midpoint_seconds": -0.3
+  },
+  "timing": {
+    "sensors": 4,
+    "observations_per_sensor": 125,
+    "collection_interval_median_seconds": 300,
+    "upload_interval_median_seconds": 308,
+    "window_to_receipt_seconds": {
+      "count": 125,
+      "min": 4,
+      "median": 132,
+      "p95": 284,
+      "max": 307
+    },
+    "waiting_fraction_before_browser_poll_range": [0.171, 0.173]
+  },
+  "cause": "Collection closes fixed 300-second windows; the old uploader waited another 300 seconds after each completed request. HTTP duration and jitter accumulated as upload phase drift. Server time and current API matched the database.",
+  "correction": "After a successful drain, new durable records wake the uploader. Backoff, Retry-After, authentication delay, startup acknowledgement and backlog pacing retain their deadlines. Observation timestamps and freshness thresholds remain unchanged.",
+  "automated_validation": {
+    "firmware_host": "passed, including 24-hour scheduling models at 60 and 300 seconds, retry guards, UTC/DST and storage fault models",
+    "application_tests_passed": 71,
+    "browser_tests_passed": 16,
+    "typecheck": "zero errors or warnings",
+    "production_build": "passed",
+    "target_build": "ESP-IDF v5.5.2, ESP32-S3, signed 0.4.4, 1183744 bytes, 62% slot free",
+    "signature": "verified against the original private signing key; retained catalog assets verified"
+  },
+  "daylight_saving": {
+    "utc_storage_and_monotonic_device_timers": true,
+    "calendar_days_23_and_25_hours_tested": true,
+    "repeated_hour_ingestion_retry_and_extrema_tested": true,
+    "owner_and_family_repeated_hour_mobile_tests_passed": true,
+    "utc_offset_added_to_displayed_timestamps": true,
+    "physical_autumn_transition_observed": false
+  },
+  "live_dashboard": {
+    "checked_at": "2026-10-04T20:45:47.569Z",
+    "sensor_cards": 4,
+    "history_series": 4,
+    "offset_visible_in_measurement_details": true,
+    "offset_visible_in_history": true,
+    "no_horizontal_overflow": true,
+    "browser_errors": []
+  },
+  "release": {
+    "version": "0.4.4",
+    "sha256": "1bf4f843544052dddce29377b0c1a7c6a254dc418ec5ee7fde78fb85fa875d2d",
+    "elf_sha256": "5a68f107d55c33cca174dc853a7051d4fc15401f394dba282273e9effad939b8",
+    "size": 1183744,
+    "board": "waveshare-esp32s3-rlcd-4.2"
+  },
+  "worker_versions": {
+    "gateway": "195d7047-16fe-4363-afe4-1114351ae955",
+    "owner": "b22432a6-e8ef-438f-bf54-b4bb00bbdf0d",
+    "family": "3bf4f280-a0ab-4a2c-abd0-a746994e8443"
+  },
+  "ota_validation": "Passed: authorized OTA installed and confirmed, matching ELF identity and four current-boot readings.",
+  "post_update": {
+    "checked_at": "2026-10-04T20:58:57.125165+00:00",
+    "firmware_version": "0.4.4",
+    "matches_release_elf": true,
+    "boot_changed": true,
+    "health_age_seconds": 51,
+    "uptime_seconds": 752,
+    "health": {
+      "ota_status": "confirmed",
+      "ota_detail": "",
+      "queue_depth": 0,
+      "data_loss_count": 0,
+      "quarantined_records": 0,
+      "clock_quality": "synchronized",
+      "storage_ready": true,
+      "ble_scanning": true,
+      "display_ready": true
+    },
+    "updates": [
+      {
+        "version": "0.4.4",
+        "status": "confirmed",
+        "detail": "",
+        "updated_at": 1791146964
+      }
+    ],
+    "active_alerts": 0,
+    "configured_sensors": 4,
+    "current_boot_sensors": 4,
+    "oldest_current_measurement_seconds": 25,
+    "family_matches_database": true,
+    "normal_windows_per_sensor": [2, 2, 2, 2],
+    "normal_window_to_receipt_seconds": [7, 7, 7, 7, 5, 5, 5, 5],
+    "latest_observation_to_receipt_seconds": [6, 6, 8, 6],
+    "normal_collection_intervals_seconds": [300, 300, 300, 300],
+    "normal_receipt_intervals_seconds": [298, 298, 298, 298]
+  },
+  "limits": [
+    "Scheduling and DST regression tests are models, not elapsed field operation.",
+    "Post-update normal-window observations are short; the continuous 48\u201372-hour soak restarted at confirmation.",
+    "No physical autumn transition or new watchdog/Wi-Fi fault injection was performed on the unattended unit."
+  ]
+}

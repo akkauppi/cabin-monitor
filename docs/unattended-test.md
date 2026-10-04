@@ -36,7 +36,7 @@ This verifies the signature and creates a bounded catalog of three immutable rel
 
 ## Bench acceptance on 4 October 2026
 
-The installed release is **0.4.3**, delivered through authenticated OTA and confirmed by both the S3 and cloud. All four sensors configured during the work had dated measurements from the final boot in the family view. The upload queue was empty, loss and quarantine counts were zero, and no alerts remained active.
+The bench-accepted release was **0.4.3**, delivered through authenticated OTA and confirmed by both the S3 and cloud. All four sensors configured during the work had dated measurements from the final boot in the family view. The upload queue was empty, loss and quarantine counts were zero, and no alerts remained active. The later unattended 0.4.4 update is recorded below.
 
 - Suspending the uploader caused the actual task watchdog to restart the bridge; monitoring and cloud contact recovered in 66.9 seconds from fault injection.
 - A 90-second Wi-Fi interruption recovered in 93.2 seconds without a reboot. Sensor readings continued during the interruption and the queue drained afterward.
@@ -52,4 +52,27 @@ At the 13:05 cloud check, all four configured sensors had fresh measurements fro
 
 This completes one cold-start recovery test on the external supply with the battery disconnected. Whether the battery was reinstalled afterward was not specified. It does not establish recovery from every possible mains or router failure.
 
-The initial 48–72-hour soak is in progress, reaching those milestones around **13:03 on 6–7 October 2026**. Check daily that readings continue, no unexplained boot changes or new loss counters appear, memory does not trend down, and queues clear after connectivity returns. The cloud collects health continuously and records dashboard-only alerts. Completion of the soak and the planned 1–3-month unattended run remains unverified until those intervals have elapsed and their records have been reviewed.
+## Authorized upload-timing update that evening
+
+The owner reported frequent **Odottaa päivitystä** labels. A read-only audit of
+125 windows per sensor over the current boot found continuous collection and
+zero reported loss, but the separate upload timer accumulated HTTP duration.
+Collection used 300-second windows; uploads were a median 308 seconds apart,
+and completed windows reached the cloud 4–307 seconds later. This accounted for
+roughly 17% waiting time before adding the browser's one-minute poll.
+
+The owner authorized OTA. Signed firmware **0.4.4** was installed and confirmed
+at **23:49 Europe/Helsinki on 4 October**. All four sensors had dated current-boot
+readings, the image identity matched the release, and storage, BLE and display
+were healthy with zero loss/quarantine and no active alerts. New durable records
+now wake an idle uploader after a successful drain. Retry/backlog deadlines,
+immutable observations, journal/configuration formats and freshness thresholds
+remain unchanged. [Dated timing and OTA evidence](evidence/upload-timing-20261004.json).
+
+The continuous 48–72-hour soak restarts from this update's confirmation, reaching
+its milestones around **23:49 on 6–7 October 2026**. The overall unattended test
+still began at 13:03 on 4 October. Check daily that readings continue, no
+unexplained boot changes or new loss counters appear, memory does not trend down,
+and queues clear after connectivity returns. The cloud collects health
+continuously and records dashboard-only alerts. Neither the soak nor the planned
+1–3-month run is complete until the time has elapsed and records are reviewed.

@@ -155,11 +155,17 @@ the selected profile, without overlapping statistics or changing its normal
 60/300-second interval. Repeated failed attempts request at most one additional
 partial window per minute.
 
-Successful batches with remaining history drain every two seconds; ordinary
-empty-queue ingestion uses the chosen upload interval. Independent health reports
+Successful batches with remaining history drain every two seconds. In firmware
+0.4.4, a successfully drained uploader wakes when the journal has new durable
+records, so request duration cannot accumulate as drift behind collection.
+The chosen upload interval remains the idle fallback. Failure/authentication
+backoff, startup acknowledgement waits and `Retry-After` cannot be shortened by
+new records. Independent health reports
 are sent every 60 seconds. Until a dated current-boot measurement is acknowledged,
-successful ingestion retries use at most a 30-second delay. Configuration uses one
-authenticated conditional GET per interval, including HTTP 304 contact updates,
+successful ingestion retries use at most a 30-second delay. Periodic configuration
+uses an authenticated conditional GET on the first upload after its interval
+expires, including HTTP 304 contact updates. The independent discovery/control
+poll can trigger an earlier fetch when the configuration version changes,
 so budget those requests and reads, plus the discovery/control polls described
 above, in addition to observation ingestion. Storage
 selection, acknowledgements and permanent-rejection quarantine run in the flash

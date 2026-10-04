@@ -30,6 +30,7 @@ import {
   verifyAccessToken,
 } from '../packages/backend/auth';
 import { getCurrent } from '../packages/backend/data';
+import { ingest } from '../packages/backend/ingest';
 import healthFixture from '../packages/contracts/fixtures/health-v1.json';
 import {
   heartbeat,
@@ -1385,6 +1386,65 @@ test('legacy backfill is repeatable, handles local midnight/DST and skips alread
   );
   assert.equal(days[1].temperature_min, fixture.records[0].temperature.min);
   assert.equal(days[1].temperature_max, fixture.records[0].temperature.max);
+});
+
+test('autumn repeated hours retain separate hourly extrema and one 25-hour daily summary', async () => {
+  const first = Date.parse('2026-10-25T00:30:00Z') / 1000;
+  const second = Date.parse('2026-10-25T01:30:00Z') / 1000;
+  const records = [first, second].map((at, index) => {
+    const r = record();
+    r.window_start = at - 60;
+    r.window_end = at;
+    r.last_measurement_at = at - 2;
+    r.last_packet_at = at - 1;
+    const value = index === 0 ? -5 : 10;
+    r.temperature = { count: 1, sum: value, min: value, max: value };
+    r.latest.temperature_c = value;
+    return r;
+  });
+  const request = () =>
+    new Request('https://gateway.test/v1/ingest', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ ...fixture, records }),
+    });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await ingest(request(), { DB: db }, second + 30);
+    const body = (await result.json()) as {
+      acknowledged: string[];
+      rejected: unknown[];
+    };
+    assert.equal(body.acknowledged.length, 2);
+    assert.deepEqual(body.rejected, []);
+  }
+  const rows = (
+    await db
+      .prepare('SELECT * FROM history_rollups ORDER BY period,bucket_at')
+      .all<any>()
+  ).results;
+  const hours = rows.filter((r) => r.period === 'hour');
+  const days = rows.filter((r) => r.period === 'day');
+  assert.equal(hours.length, 2);
+  assert.equal(hours[1].bucket_at - hours[0].bucket_at, 3600);
+  assert.deepEqual(
+    hours.map((r) => r.temperature_min),
+    [-5, 10],
+  );
+  assert.equal(days.length, 1);
+  assert.equal(days[0].bucket_end - days[0].bucket_at, 25 * 3600);
+  assert.equal(days[0].temperature_min, -5);
+  assert.equal(days[0].temperature_max, 10);
+  assert.equal(days[0].temperature_count, 2);
+  assert.equal(days[0].temperature_sum, 5);
+  const current = await getCurrent(db, 'site-demo');
+  const sensor = current.sensors.find(
+    (s) => s.latest?.record_id === records[1].record_id,
+  )!;
+  assert.equal(sensor.latest!.last_measurement_at, second - 2);
+  assert.equal(sensor.latest!.latest.temperature_c, 10);
 });
 
 test('a failing daily summary rolls back the hourly summary and original observation before acknowledgement', async () => {

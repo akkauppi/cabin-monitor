@@ -7,7 +7,7 @@ RuuviTag temperature and humidity monitoring with a Waveshare **ESP32-S3-RLCD-4.
 
 [Source and issues](https://github.com/akkauppi/cabin-monitor) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Documentation](#documentation)
 
-**Current deployment: firmware 0.4.3, four sensors, unattended field test in progress.** The test began on 4 October 2026 after verified watchdog recovery, Wi-Fi recovery, signed OTA/rollback and a battery-disconnected power cycle. Long-term reliability is still being measured. [Current status](STATUS.md) and [unattended test notes](docs/unattended-test.md) distinguish passed checks from outstanding work.
+**Current deployment: firmware 0.4.4, four sensors, unattended field test in progress.** The test began on 4 October 2026 after verified watchdog recovery, Wi-Fi recovery, signed OTA/rollback and a battery-disconnected power cycle. An authorized OTA update that evening corrected accumulating upload delay. Long-term reliability is still being measured. [Current status](STATUS.md) and [unattended test notes](docs/unattended-test.md) distinguish passed checks from outstanding work.
 
 The system provides:
 

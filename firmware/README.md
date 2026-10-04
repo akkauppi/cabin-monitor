@@ -1,6 +1,6 @@
 # ESP32-S3 firmware
 
-Firmware **0.4.3** targets the Waveshare **ESP32-S3-RLCD-4.2**. It receives explicitly registered Ruuvi RAWv2 sensors, displays Finnish readings/freshness, journals immutable observation windows and uploads authenticated HTTPS batches. Acquisition, display, storage and network work use separate tasks; up to five assigned sensors are supported.
+Firmware **0.4.4** targets the Waveshare **ESP32-S3-RLCD-4.2**. It receives explicitly registered Ruuvi RAWv2 sensors, displays Finnish readings/freshness, journals immutable observation windows and uploads authenticated HTTPS batches. Acquisition, display, storage and network work use separate tasks; up to five assigned sensors are supported.
 
 The current four-sensor installation is in an unattended field test. On-device watchdog recovery, a 90-second Wi-Fi interruption, signed OTA/rollback and a battery-disconnected cold start passed. The corrected browser setup portal, detailed RTC/battery measurements, physical flash-write interruption and long soak still have separate limits. See [current status](../STATUS.md) and [unattended operation](../docs/unattended-test.md). Routine source work must not interrupt the field unit.
 
@@ -53,7 +53,7 @@ Run from the repository root:
 sh firmware/tests/run.sh
 ```
 
-The suite builds actual C modules with warnings as errors, AddressSanitizer and UndefinedBehaviorSanitizer. It covers official RAWv2 values and sentinels, malformed advertisements, negative temperature, wrap/restart/repeated sequences, packet age versus measurement age, UTC/RTC/calendar validity, clock corrections, journal power cuts, full-partition capacity, and actual storage selection/acknowledgement routines. The actor test does not simulate FreeRTOS task scheduling. Leak detection is disabled in the shell scripts for environments using ptrace; AddressSanitizer's ordinary memory checks remain enabled.
+The suite builds actual C modules with warnings as errors, AddressSanitizer and UndefinedBehaviorSanitizer. It covers official RAWv2 values and sentinels, malformed advertisements, negative temperature, wrap/restart/repeated sequences, packet age versus measurement age, UTC/RTC/calendar validity, clock corrections, journal power cuts, full-partition capacity, and actual storage selection/acknowledgement routines. Upload scheduling is exercised over a modeled day at both supported cadences, including retry and backlog deadlines. The actor test does not simulate FreeRTOS task scheduling. Leak detection is disabled in the shell scripts for environments using ptrace; AddressSanitizer's ordinary memory checks remain enabled.
 
 With the pinned ESP-IDF source available and root npm dependencies installed, run the separate setup, wire and ACK suites. These are not included in `run.sh`; they use the real SDK cJSON implementation with host adapters:
 
@@ -93,7 +93,7 @@ Its private output must never enter a release or repository. Writing that image 
 
 ## Operating behavior
 
-The selected cloud default is **300 seconds** for persistence/upload, with explicit 60-second support. Passive BLE scanning and the local ten-second display cadence continue at either interval. Cloud detection may lag by a complete window plus transport/retry delay. Window extrema preserve briefly sampled temperature/RH excursions, while sums/counts support correctly weighted averaging. The S3 uses a five-minute local measurement-age threshold. Web freshness allows the explicit transport/polling margin documented in [assumptions](../docs/assumptions.md).
+The selected cloud default is **300 seconds** for persistence/upload, with explicit 60-second support. Passive BLE scanning and the local ten-second display cadence continue at either interval. In 0.4.4, a successfully drained uploader wakes on new durable journal records instead of waiting another full interval after the previous HTTP response. This prevents transport duration from accumulating as upload phase drift. The idle fallback, startup wait, two-second backlog pacing, failure/authentication backoff and `Retry-After` remain bounded independently. Cloud detection may still lag by a complete collection window plus transport/retry delay and the browser poll. Window extrema preserve briefly sampled temperature/RH excursions, while sums/counts support correctly weighted averaging. The S3 uses a five-minute local measurement-age threshold. Web freshness allows the explicit transport/polling margin documented in [assumptions](../docs/assumptions.md).
 
 Only registered sensors enter the observation journal and historical uploads.
 An administrator can request a one-minute scan through the dashboard to select

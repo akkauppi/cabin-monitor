@@ -166,7 +166,11 @@
     return new Intl.DateTimeFormat('fi-FI', {
       timeZone: timezone,
       ...(hours <= 24
-        ? ({ hour: '2-digit', minute: '2-digit' } as const)
+        ? ({
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZoneName: 'shortOffset',
+          } as const)
         : ({ day: 'numeric', month: 'numeric', year: 'numeric' } as const)),
     }).format(at * 1000);
   }

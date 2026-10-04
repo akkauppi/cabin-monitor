@@ -1,2 +1,2 @@
-idf_component_register(SRCS "main.c" "config.c" "wire.c" "ack.c" "storage.c" "setup.c" "setup_form.c" "setup_socket.c" "cloud_discovery.c" "views.c" "ota.c" INCLUDE_DIRS "."
+idf_component_register(SRCS "main.c" "config.c" "wire.c" "ack.c" "storage.c" "upload_schedule.c" "setup.c" "setup_form.c" "setup_socket.c" "cloud_discovery.c" "views.c" "ota.c" INCLUDE_DIRS "."
  REQUIRES app_update esp_app_format cabin_setup_qr cabin_discovery esp_driver_usb_serial_jtag heap cabin_core cabin_board cabin_record cabin_journal cabin_time esp_http_server bt esp_wifi esp_event esp_netif esp_http_client mbedtls nvs_flash esp_timer esp_system json lwip)

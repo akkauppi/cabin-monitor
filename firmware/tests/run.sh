@@ -10,6 +10,7 @@ ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=0}" /tmp/cabin-host-tests/core_test
 sh firmware/tests/time.sh
 sh firmware/tests/journal.sh
 sh firmware/tests/journal_actor.sh
+sh firmware/tests/upload_schedule.sh
 
 sh firmware/tests/discovery.sh
 sh firmware/tests/setup_qr.sh

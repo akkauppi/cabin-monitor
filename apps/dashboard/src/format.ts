@@ -6,11 +6,20 @@ export const value = (number: number | null | undefined, digits = 1) =>
         maximumFractionDigits: digits,
         useGrouping: false,
       }).format(number);
-export const dateTime = (seconds: number, timezone = 'Europe/Helsinki') =>
+export const dateTime = (
+  seconds: number,
+  timezone = 'Europe/Helsinki',
+  withSeconds = false,
+) =>
   new Intl.DateTimeFormat('fi-FI', {
     timeZone: timezone,
-    dateStyle: 'short',
-    timeStyle: 'short',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(withSeconds ? { second: '2-digit' as const } : {}),
+    timeZoneName: 'shortOffset',
   }).format(seconds * 1000);
 export const clockQuality: Record<string, string> = {
   synchronized: 'Synkronoitu',

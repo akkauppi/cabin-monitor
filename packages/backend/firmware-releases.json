@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.4.4",
+    "sha256": "1bf4f843544052dddce29377b0c1a7c6a254dc418ec5ee7fde78fb85fa875d2d",
+    "elf_sha256": "5a68f107d55c33cca174dc853a7051d4fc15401f394dba282273e9effad939b8",
+    "size": 1183744,
+    "board": "waveshare-esp32s3-rlcd-4.2"
+  },
+  {
     "version": "0.4.3",
     "sha256": "971acab1767bc3f1dd9b12e23d080ec15723e9d581909b4ab68d5bfee6bb6c36",
     "elf_sha256": "092da309c2a463d982bbd669a4dff4bc502341f432ce8c1fcf6aa132a56b2dcb",
@@ -10,13 +17,6 @@
     "version": "0.4.2",
     "sha256": "ac87149782f77021e46aaaf7a2ed3d3f457f26d8dddaad3f27f66f5801984b36",
     "elf_sha256": "c3c35d2c280f4649c1b08cc5b38946e186a34320cd5e4bf140a31c15f29be34c",
-    "size": 1183744,
-    "board": "waveshare-esp32s3-rlcd-4.2"
-  },
-  {
-    "version": "0.4.1",
-    "sha256": "8d52767d23f259936567c32de10578f84d2b4256bb1616c96f39c846aeb7977e",
-    "elf_sha256": "545c65ac18f1f9f3cbf4eb2eb93f4ecc14c41f403c0773ed34e51f2953173a86",
     "size": 1183744,
     "board": "waveshare-esp32s3-rlcd-4.2"
   }
