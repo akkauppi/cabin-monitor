@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a change to monitoring, usability or maintenance.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Explain the task you need to accomplish and the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired behavior
+      description: Describe the user-visible result and how you would verify it.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and alternatives
+      description: Include relevant hardware, connectivity, power, storage or access requirements, and alternatives considered.

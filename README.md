@@ -1,6 +1,11 @@
 # Cabin Monitor
 
+[![Checks](https://github.com/akkauppi/cabin-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/akkauppi/cabin-monitor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 RuuviTag temperature and humidity monitoring with a Waveshare **ESP32-S3-RLCD-4.2**, a readable local display, and a Finnish web dashboard. Three Cloudflare Workers share one D1 database: a device API, an Access-protected owner/viewer dashboard, and an optional public read-only family view.
+
+[Source and issues](https://github.com/akkauppi/cabin-monitor) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Documentation](#documentation)
 
 **Current deployment: firmware 0.4.3, four sensors, unattended field test in progress.** The test began on 4 October 2026 after verified watchdog recovery, Wi-Fi recovery, signed OTA/rollback and a battery-disconnected power cycle. Long-term reliability is still being measured. [Current status](STATUS.md) and [unattended test notes](docs/unattended-test.md) distinguish passed checks from outstanding work.
 
@@ -84,4 +89,4 @@ The existing bridge is unattended. A source change or local build does not autho
 
 Keep deployment configuration, tokens, signing keys, raw logs, device inventories and backups in ignored private storage. The repository contains templates and synthetic fixtures; a clone does not contain the private deployment or signed release binaries. Read [SECURITY.md](SECURITY.md) before staging or publishing.
 
-Original code is MIT licensed; retained third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The copyright-holder placeholder in [LICENSE](LICENSE) must be resolved before public distribution. Git commits do not deploy or publish this installation.
+Original code is [MIT licensed](LICENSE), copyright © 2026 [Antti](https://github.com/akkauppi). Vendored and adapted components retain their own licenses and attribution, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Git commits do not deploy this installation.

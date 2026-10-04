@@ -4,10 +4,10 @@ This project is supplementary monitoring. It does not control heating and is
 not a certified frost-protection or safety system. The current release scope
 and untested deployment and hardware gates are recorded in [STATUS.md](STATUS.md).
 
-Report a suspected vulnerability privately through the repository's GitHub
-Security Advisory reporting feature once the owner has enabled it. Before public
-publication, the owner must provide a private reporting contact and enable
-private vulnerability reporting. Do not post gateway tokens, Access JWTs,
+Report a suspected vulnerability through the repository's
+[private vulnerability reporting form](https://github.com/akkauppi/cabin-monitor/security/advisories/new).
+Include the affected version, reproduction steps and impact, using synthetic or
+redacted examples. Do not post gateway tokens, Access JWTs,
 Wi-Fi credentials, site plans, email addresses, or production databases in issues.
 
 The gateway receives only its own bearer token. Its site is resolved by the
@@ -31,6 +31,12 @@ are private. `.gitignore` also excludes key/credential stores, database files an
 Inspect staged paths and run a redacted content scan before each commit; filename
 exclusions alone cannot identify credentials pasted into source or documentation.
 Review release artifacts and the complete history before publishing.
+
+Security fixes target the current `main` branch and the firmware releases
+identified in [STATUS.md](STATUS.md). This is a volunteer project; no response
+time or support period is guaranteed. Older firmware may require an upgrade
+rather than a backport. Publishing the source does not publish deployment
+credentials or production firmware signing keys.
 
 The optional family Worker is deliberately public and read-only when the owner
 enables its site switch. It defaults disabled, checks the switch and exact host

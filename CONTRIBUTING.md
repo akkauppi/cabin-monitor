@@ -36,4 +36,12 @@ Cloud deployment, remote SQL, OTA, flashing and external notifications must belo
 
 Never commit private cabin information, credentials or raw production backups. Keep synthetic fixtures identifiable, review `.gitignore`, inspect staged paths and run a redacted secret scan as described in [AGENTS.md](AGENTS.md). Preserve third-party licenses and record copied/modified dependencies in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The project serves independent deployments rather than a public SaaS. Original code is MIT licensed; the copyright-holder placeholder must be resolved before public release. New hosted services, boards, notification providers or billing commitments require an actual product need and user authorization.
+The project serves independent deployments rather than a public SaaS. Original
+code is [MIT licensed](LICENSE). Contributions to original code use the same
+license; preserve the separate terms and notices of third-party material.
+Use [issues](https://github.com/akkauppi/cabin-monitor/issues) for reproducible
+bugs and feature proposals, and the [private security channel](SECURITY.md) for
+vulnerabilities. Pull requests should describe the concrete behavior change,
+relevant validation and any deployment or migration impact. New hosted services,
+boards, notification providers or billing commitments require an actual product
+need and user authorization.

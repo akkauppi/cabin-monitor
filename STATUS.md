@@ -68,6 +68,6 @@ See [release evidence](docs/evidence/unattended-20261004.json) and the [validati
 - Rehearse restore to a separate remote D1 database and arrange independent backups. Local restore tests and existing private snapshots are not scheduled off-account backups.
 - Temperature/humidity cloud-rule evaluation, email/Telegram/push delivery, floor-plan editing, history export and archived-sensor browsing are not implemented. The legacy `evaluation_work` table has no temperature-rule consumer; health alerts are implemented separately.
 - Headless collector firmware and remote-collector readings on the RLCD remain future work. Do not raise the five-sensor limit without renewed capacity and device validation.
-- Public release still requires resolving the license copyright placeholder and a private vulnerability-reporting contact. GitHub CI has not been executed remotely; the deployment workflow remains a disabled scaffold requiring OTA artifact staging and family deployment support.
+- Original source is MIT licensed; third-party licenses remain separate. Repository setup and CI runs are visible in [GitHub](https://github.com/akkauppi/cabin-monitor) and [Actions](https://github.com/akkauppi/cabin-monitor/actions). The deployment workflow remains a disabled scaffold requiring OTA artifact staging and family deployment support.
 
 Local builds and documentation can be changed independently of the running installation. Private deployment configuration, signing keys, raw evidence and backups remain in ignored `.local/`; their absence in a clone is intentional.

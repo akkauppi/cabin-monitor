@@ -2,9 +2,9 @@
 
 The root MIT license covers original Cabin Monitor work, including the fictional
 floor plan in `examples/generic-cabin.svg`. It does not relicense dependencies or
-adapted vendor material. The copyright-holder placeholder in `LICENSE` must be
-replaced by the owner before publication. Review all release artifacts; do not
-ship private configuration or credentials.
+adapted vendor material. Original work is copyright © 2026 Antti; the full MIT
+terms are in [LICENSE](LICENSE). Review all release artifacts; do not ship
+private configuration or credentials.
 
 ## Firmware
 
@@ -67,9 +67,9 @@ actual bundles before release. A future dependency outside this review fails
 the checker. Keep license banners and applicable upstream notices in distributed
 application code.
 
-No chart library is shipped yet. Select and audit a maintained permissively
-licensed chart dependency when history charts are implemented in M3. Browser
-fonts use the user's system fonts; no third-party font or icon asset is hosted.
+History charts use original SVG/Svelte code; no third-party chart library is
+bundled. Browser fonts use the user's system fonts; no third-party font or icon
+asset is hosted.
 
 ## Release gate
 

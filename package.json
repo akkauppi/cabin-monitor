@@ -1,6 +1,34 @@
 {
   "name": "cabin-monitor",
   "version": "0.2.0",
+  "description": "Cabin climate monitoring with RuuviTag BLE sensors, ESP32-S3 firmware, and Finnish Svelte dashboards on Cloudflare Workers and D1.",
+  "author": {
+    "name": "Antti",
+    "url": "https://github.com/akkauppi"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akkauppi/cabin-monitor.git"
+  },
+  "homepage": "https://github.com/akkauppi/cabin-monitor#documentation",
+  "bugs": {
+    "url": "https://github.com/akkauppi/cabin-monitor/issues"
+  },
+  "keywords": [
+    "ruuvitag",
+    "esp32-s3",
+    "esp-idf",
+    "bluetooth-low-energy",
+    "temperature-monitoring",
+    "humidity-monitoring",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "svelte",
+    "typescript",
+    "iot",
+    "finnish",
+    "cabin-monitoring"
+  ],
   "private": true,
   "type": "module",
   "license": "MIT",

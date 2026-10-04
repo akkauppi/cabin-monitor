@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private security report
+    url: https://github.com/akkauppi/cabin-monitor/security/advisories/new
+    about: Report vulnerabilities privately; keep credentials and deployment details out of public issues.
+  - name: Setup and operating guides
+    url: https://github.com/akkauppi/cabin-monitor#documentation
+    about: Read the hardware, deployment, provisioning and Finnish user guides.
