@@ -18,7 +18,7 @@ The system provides:
 - Thirty days of detailed history, at least five years of hourly and ten years of daily summaries; owner-controlled detail cleanup. Five-sensor capacity is measured in the [retention guide](docs/history-storage.md).
 - Configurable family viewing without sign-in, home-screen installation, owner health/outage history and authenticated signed firmware updates.
 
-Alerts are **dashboard-only**. Email, Telegram, heating control, floor plans and history export are not implemented. This is supplementary monitoring, not certified frost protection.
+Alerts are **dashboard-only**. [Web Push is planned](docs/web-push-plan.md), with hysteresis, sustained trigger/recovery evidence and invitation-based phone enrollment; it is not implemented or enabled. Email, Telegram, heating control, floor plans and history export are not implemented. This is supplementary monitoring, not certified frost protection.
 
 ## Local development
 
@@ -81,6 +81,7 @@ Run `npm run test:firmware` for firmware host logic, plus the SDK-dependent setu
 | Configure a new installation            | [Cloudflare walkthrough](docs/cloudflare-setup.md), [deployment](docs/deployment.md), [provisioning](docs/provisioning.md)                              |
 | Build, sign or recover firmware         | [Firmware](firmware/README.md), [hardware](docs/hardware.md), [USB bench](docs/s3-bench.md)                                                             |
 | Maintain the running system             | [Unattended operation](docs/unattended-test.md), [retention](docs/history-storage.md), [backup/restore](docs/deployment.md#backup-and-separate-restore) |
+| Review the planned notification system  | [Web Push design and implementation plan](docs/web-push-plan.md)                                                                                        |
 | Review integrity and evidence           | [Journal](docs/journal.md), [clock](docs/time.md), [validation](docs/validation.md), [source pins](docs/source-lock.md)                                 |
 
 The existing bridge is unattended. A source change or local build does not authorize deploying, rebooting or updating it. Continue within the user's requested scope; routine development uses local simulation.

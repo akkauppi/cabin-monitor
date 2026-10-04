@@ -1,6 +1,6 @@
 # Unattended bridge test
 
-The intended deployment is continuous USB power from a mains adapter for 1–3 months. The owner selected dashboard-only alerts. There are no email, Telegram or push notifications. The family page remains read-only and does not expose bridge diagnostics.
+The intended deployment is continuous USB power from a mains adapter for 1–3 months. Alerts currently remain dashboard-only. The owner subsequently selected Web Push for a [documented future implementation](web-push-plan.md); no email, Telegram or push notifications are enabled. The family page remains read-only and does not expose bridge diagnostics.
 
 ## Recovery
 

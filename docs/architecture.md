@@ -57,6 +57,8 @@ Migration 0007 adds independent one-minute heartbeats, five-minute health bucket
 
 The defaults alert after 15 minutes without bridge contact or 20 minutes without a sensor measurement. Owner settings are configurable. Bridge outages suppress new duplicate sensor alerts; recovery requires actual fresh measurements. Alerts are visible in the owner dashboard only. Temperature/humidity dwell rules and external delivery are separate unimplemented work; the legacy `evaluation_work` table is not the health-alert engine.
 
+The [Web Push plan](web-push-plan.md) describes proposed cloud evaluation, hysteresis, durable delivery and a separate invitation-protected notification boundary. It is not part of the deployed architecture, and needs no bridge firmware changes.
+
 Firmware uses a 45-second task watchdog, bounded network retries and a persisted OTA attempt ID. A signed update is written to the inactive slot, verified for TLS/hash/signature/image identity and accepted only after at least 90 seconds, healthy tasks and a dated current-boot cloud acknowledgement. Failed startup or a reset while pending can return to the previous validated image. [Unattended operation](unattended-test.md) records the actual on-device tests and remaining soak limits.
 
 ## Future work
