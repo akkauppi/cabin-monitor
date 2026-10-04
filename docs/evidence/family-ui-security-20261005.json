@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "reviewed_local_date": "2026-10-05",
+  "timezone": "Europe/Helsinki",
+  "scope": "Family UI simplification and patched web development dependencies; bridge firmware and gateway API unchanged.",
+  "initial_view": [
+    "sensor names",
+    "temperature and humidity",
+    "measurement ages",
+    "freshness warnings when needed",
+    "multi-sensor chart and range controls"
+  ],
+  "on_demand": [
+    "measurement details from age button",
+    "chart inspection and extrema",
+    "chart help",
+    "installation and interpretation in menu"
+  ],
+  "dependencies": {
+    "miniflare": "4.20260730.0",
+    "wrangler": "4.116.0",
+    "undici": {
+      "before": "7.28.0",
+      "after": "7.29.1"
+    },
+    "sharp": {
+      "before": "0.35.2",
+      "after": "0.35.4"
+    },
+    "libvips": "8.18.6",
+    "libheif": "1.23.2",
+    "high_advisories_addressed": [
+      "GHSA-w293-vg96-wgc3",
+      "GHSA-4cwx-7wf7-3272",
+      "GHSA-rgj7-g3m4-5g8c"
+    ],
+    "npm_audit_vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "exact_platform_license_and_integrity_reviews": 14
+  },
+  "validation": {
+    "application_tests_passed": 71,
+    "browser_cases_passed": 16,
+    "browser_run_scope": "15 passed in full run; remaining family case passed after test opened newly collapsed help.",
+    "typecheck": "zero errors or warnings",
+    "build": "passed",
+    "licenses": "171 locked entries; 26 existing exact development-only exceptions",
+    "sharp_native_roundtrip": "passed"
+  },
+  "deployment": {
+    "family": "19835089-74a1-479b-b51c-8801fccbc4fd",
+    "dashboard": "1000db18-dc24-4a52-b252-90f7ccd495cf",
+    "gateway_deployed": false,
+    "firmware_flashed": false,
+    "bridge_restarted": false
+  },
+  "live_browser": {
+    "checked_at": "2026-10-04T21:59:35.442Z",
+    "sensor_cards": 4,
+    "history_series": 4,
+    "details_help_and_install_hidden_initially": true,
+    "keyboard_menu_and_chart_details": true,
+    "chart_tap_opens_values": true,
+    "utc_offsets_preserved": true,
+    "mobile_no_horizontal_overflow": true,
+    "desktop_no_horizontal_overflow": true,
+    "browser_errors": []
+  },
+  "limits": [
+    "Registry advisory results reflect the review time; later advisories may change them.",
+    "Browser checks do not constitute a new physical bridge or elapsed field test."
+  ]
+}

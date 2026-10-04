@@ -741,6 +741,117 @@ h3 {
   color: var(--muted);
   margin: 10px 0;
 }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.family-view {
+  padding-bottom: 28px;
+}
+.family-view main {
+  padding-top: 20px;
+}
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.family-view .masthead-actions .refresh {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 23px;
+  padding: 0;
+}
+.view-menu {
+  position: relative;
+  font-size: 14px;
+}
+.view-menu > summary {
+  cursor: pointer;
+  padding: 11px 10px;
+  min-height: 44px;
+}
+.view-menu-content {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(340px, calc(100vw - 28px));
+  border: 1px solid var(--ink);
+  padding: 16px;
+  background: var(--paper);
+  box-shadow: 0 6px 20px #00000014;
+}
+.view-menu-content h2 {
+  margin-top: 18px;
+}
+.view-menu-content p {
+  color: var(--muted);
+}
+.view-menu .install-help {
+  position: static;
+  width: auto;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.family-view .brand {
+  font-size: 13px;
+}
+.family-view .readings .measurement-label {
+  display: block;
+}
+.family-view .detail-toggle {
+  font-size: 13px;
+  min-height: 44px;
+  padding-top: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+.family-view .badge {
+  font-size: 12px;
+  white-space: normal;
+}
+.family-view .details {
+  font-size: 13px;
+}
+.family-view .segmented button,
+.family-view .history-navigation button,
+.family-view .history-sensor,
+.family-view .install-button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.family-view .history-sensors input {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+}
+.family-view .explanation {
+  max-width: none;
+  margin-top: 0;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.family-view .explanation summary {
+  min-height: 44px;
+  padding: 12px 0;
+}
+.family-view .history-values {
+  color: var(--ink);
+}
+.family-view .history-value span,
+.family-view .history-time,
+.family-view .history-scrubber,
+.family-view .field-help {
+  font-size: 13px;
+}
 footer {
   border-top: 1px solid var(--line);
   display: flex;

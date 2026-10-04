@@ -87,6 +87,8 @@ for (const view of ['owner', 'family'] as const) {
       );
       expect(positions.map((p) => p.at)).toEqual(instants);
       expect(positions[1].x).toBeGreaterThan(positions[0].x);
+      if (view === 'family')
+        await page.locator('.history-details > summary').click();
       const slider = page.getByRole('slider', { name: 'Selaa mittauksia' });
       await slider.press('Home');
       await expect(slider).toHaveAttribute('aria-valuetext', /03\.30.*UTC\+3/);

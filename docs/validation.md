@@ -1,6 +1,33 @@
 # Validation ledger
 
-Updated **4 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
+Updated **5 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
+
+## Family view and dependency maintenance, 5 October 2026
+
+The family view removes repeated healthy labels, duplicate headings and the
+footer. Measurement ages open details; chart inspection, extrema and help start
+collapsed. The installation action and interpretation notes are under **Valikko**.
+Current values, multi-sensor selection, chart controls and stale/clock/network
+warnings stay available without opening help. Secondary controls use larger text.
+
+The exact lockfile now selects Undici 7.29.1 and Sharp 0.35.4 through scoped
+Miniflare overrides. Wrangler, Miniflare and Worker compatibility dates are
+unchanged. Only these two dependencies and Sharp platform packages changed
+versions. `npm audit --json` reported zero vulnerabilities at review time.
+Fourteen changed license/integrity records were verified against the npm
+registry; `npm run licenses` passed with the existing 26 exact tool-only
+exceptions. Sharp's native PNG round trip passed with libvips 8.18.6 and
+libheif 1.23.2.
+
+The application suite passed all **71 tests** with the patched runtime. All
+**16 browser cases** passed: the full run passed 15, and the remaining family
+case passed after its interaction was updated to open the newly collapsed help.
+Coverage includes keyboard expansion, chart-tap inspection, install fallback,
+family revocation, visible stale/future-clock/failed-refresh warnings, repeated
+DST hours and live-history following. The production build passed. Dated
+[evidence](evidence/family-ui-security-20261005.json) records final checks and
+deployment verification. No firmware update, reboot, database migration or
+field-device fault injection belongs to this task.
 
 ## Bench release: 0.4.3
 

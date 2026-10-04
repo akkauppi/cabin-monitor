@@ -128,6 +128,8 @@ for (const view of ['owner', 'family'] as const) {
         3,
       );
       expect(requests.at(-1)!.to).toBe(server + 1);
+      if (view === 'family')
+        await page.locator('.history-details > summary').click();
       const values = page.locator('.history-value strong');
       await expect(values.nth(0)).toHaveText('21,0 °C');
       await expect(values.nth(1)).toHaveText('21,0 °C');

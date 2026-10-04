@@ -1,6 +1,6 @@
 # Current status
 
-Updated **4 October 2026**. This page describes the current implementation and latest verified deployment. Dated JSON under `docs/evidence/` preserves earlier results; older artifacts are historical, not the current release.
+Updated **5 October 2026**. This page describes the current implementation and latest verified deployment. Dated JSON under `docs/evidence/` preserves earlier results; older artifacts are historical, not the current release.
 
 ## Running installation
 
@@ -61,6 +61,19 @@ changes. Tests cover separate repeated-hour summaries, one 25-hour autumn day,
 23-hour spring days and latest-reading order. Owner/family timestamps now show
 the UTC offset so the two local 03:30 readings are distinguishable. The physical
 autumn transition remains in the future; see [clock validation](docs/time.md).
+
+The 5 October family UI update keeps readings, measurement ages, sensor selection
+and the comparison chart visible. Tapping an age opens measurement details;
+**Arvot ja ääriarvot**, **Kuvaajan ohje** and **Valikko** reveal secondary content.
+Waiting, stale, clock and failed-refresh warnings remain visible. This changes
+the web views only; the bridge stays on 0.4.4 and its continuous soak continues.
+
+The same maintenance task pins patched development dependencies, Undici 7.29.1
+and Sharp 0.35.4, under the existing Cloudflare tools. The registry audit reports
+zero known vulnerabilities, including the three previously reported high-severity
+findings. Native image processing and the existing license checks passed. See
+[family UI and dependency evidence](docs/evidence/family-ui-security-20261005.json)
+and the [dependency review record](docs/source-lock.md).
 
 ## Verification completed
 

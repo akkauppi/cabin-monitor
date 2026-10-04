@@ -23,13 +23,20 @@ uudelleenkirjautumisen. [Cloudflaren istunto-ohje](https://developers.cloudflare
 
 ## Historia
 
+Perheen alkunäkymä näyttää anturien nimet, lämpötilat, kosteudet ja mittauksen
+iän. Paina mittauksen ikää, kun haluat tarkan ajan ja lisätiedot. **Tuore**-merkkiä
+ei toisteta jokaisessa kortissa; odotus-, vanhentumis- ja kellovaroitukset näkyvät
+edelleen heti. Yläreunan **Valikko** sisältää asennuksen ja mittausten tulkintaohjeen.
+
 Valitse **Historia**-kohdassa vertailtavat anturit ja joko **Lämpötila** tai
 **Kosteus**. Aluksi kaikki anturit näkyvät yhdessä. Valinnat muistetaan tässä
 selaimessa. Antureilla on eri värit ja viivatyylit sekä yhteinen aika- ja
 arvoasteikko. Lämpötilakuvaajassa näkyy myös 0 °C:n viiteviiva.
 Ajanjaksot ovat 1 h, 6 h, 24 h, 7 vrk, 30 vrk ja **Vuosi**. **Edellinen** ja **Seuraava**
-siirtävät tarkasteltavaa ajanjaksoa. **Nyt** palaa nykyhetkeen. Kosketa kuvaajaa
-tai käytä **Selaa mittauksia** -liukusäädintä; se toimii myös nuolinäppäimillä.
+siirtävät tarkasteltavaa ajanjaksoa. **Nyt** palaa nykyhetkeen. Perheen näkymässä
+**Arvot ja ääriarvot** avaa tarkat vertailuarvot ja **Selaa mittauksia**
+-liukusäätimen. Myös kuvaajan koskettaminen avaa arvot. Liukusäädin toimii
+nuolinäppäimillä. **Kuvaajan ohje** avaa selitykset ja tiedon tarkkuudesta.
 Kaikki alla näkyvät arvot koskevat samaa mittausjaksoa. Puuttuva arvo merkitään
 **Ei mittausta**, eikä sitä korvata toisen ajankohdan arvolla. Kunkin anturin
 koko valitun ajanjakson alin ja ylin arvo näkyvät myös.
@@ -76,7 +83,8 @@ lähetyksen uudelleenyritys voi yhä aiheuttaa odotustilan.
 
 ## Aloitusnäytön kuvake ja tallennustila
 
-Yläreunan **Lisää aloitusnäyttöön** avaa selaimen asennuspyynnön, kun selain
+**Lisää aloitusnäyttöön** (perheen näkymässä **Valikko**-kohdassa, omistajalla
+yläreunassa) avaa selaimen asennuspyynnön, kun selain
 tukee sitä. Muussa tapauksessa painike näyttää ohjeet: Androidissa selaimen
 valikko → Lisää aloitusnäyttöön, iPhonessa Safari → Jaa → Lisää Koti-valikkoon.
 Kuvake avaa saman katselulinkin. Mittausten lataaminen tarvitsee verkkoyhteyden.

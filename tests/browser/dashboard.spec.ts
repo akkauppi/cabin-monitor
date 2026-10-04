@@ -421,7 +421,7 @@ test('Finnish family link shows explorable history without sign-in and owner can
     await expect(family.locator('.sensor-card')).toHaveCount(5);
     await expect(
       family.getByRole('heading', { name: 'Mökin olosuhteet', exact: true }),
-    ).toBeVisible();
+    ).toBeAttached();
     await expect(family).not.toHaveTitle(/Demonstration cabin/);
     const publicData = await (
       await request.get('http://127.0.0.1:8790/api/current')
@@ -436,12 +436,36 @@ test('Finnish family link shows explorable history without sign-in and owner can
         await request.get('http://127.0.0.1:8790/manifest.webmanifest')
       ).status(),
     ).toBe(200);
+    const install = family.getByRole('button', {
+      name: 'Lisää aloitusnäyttöön',
+      exact: true,
+    });
+    await expect(install).not.toBeVisible();
+    await expect(family.locator('.sensor-card .badge.good')).toHaveCount(0);
+    await expect(family.locator('.history-inspection')).not.toBeVisible();
+    await expect(family.locator('.chart-help .field-help')).not.toBeVisible();
+    await expect(family.locator('.sensor-card .quality')).toHaveCount(0);
+    await expect(family.locator('.history-series')).toHaveCount(5);
+    await family.screenshot({
+      path: '.local/family-simple-mobile.png',
+      fullPage: true,
+    });
+    const menu = family.locator('.view-menu > summary');
+    await menu.press('Enter');
+    await expect(install).toBeVisible();
+    await install.click();
     await expect(
-      family.getByRole('button', {
-        name: 'Lisää aloitusnäyttöön',
-        exact: true,
-      }),
+      family.getByRole('region', { name: 'Aloitusnäyttöön lisäämisen ohje' }),
     ).toBeVisible();
+    await family.getByRole('button', { name: 'Sulje ohje' }).click();
+    await menu.press('Enter');
+    await expect(install).not.toBeVisible();
+    const sensorDetails = family
+      .getByRole('button', { name: /Mittauksen lisätiedot/ })
+      .first();
+    await sensorDetails.press('Enter');
+    await expect(family.locator('.sensor-card .details')).toBeVisible();
+    await sensorDetails.press('Enter');
     await expect(
       family.getByRole('heading', { name: 'Historia', exact: true }),
     ).toBeVisible();
@@ -450,18 +474,21 @@ test('Finnish family link shows explorable history without sign-in and owner can
       family.getByRole('button', { name: /Asetukset:/ }),
     ).toHaveCount(0);
     await family.getByRole('button', { name: 'Vuosi', exact: true }).click();
+    await family.locator('.chart-help > summary').click();
     await expect(
       family.getByText('Tarkkuus: vuorokausi', { exact: false }),
     ).toBeVisible();
     await expect(family.locator('.history-series')).toHaveCount(5);
     await family.getByRole('button', { name: '24 h', exact: true }).click();
     await family.getByRole('button', { name: 'Kosteus', exact: true }).click();
+    await family.locator('.history-details > summary').press('Enter');
     await expect(family.locator('.history-value strong').first()).toContainText(
       '%',
     );
     await family.getByLabel('Selaa mittauksia').focus();
     await family.keyboard.press('ArrowLeft');
     await family.getByRole('button', { name: '7 vrk', exact: true }).click();
+    await family.locator('.chart-help > summary').click();
     await expect(
       family.getByText('Tarkkuus: 30 min.', { exact: false }),
     ).toBeVisible();
@@ -480,9 +507,15 @@ test('Finnish family link shows explorable history without sign-in and owner can
     ).toBe(true);
     await family.getByRole('button', { name: '1 h', exact: true }).click();
     await expect(family.locator('.history-chart svg')).toBeVisible();
+    if (
+      (await family.locator('.history-details').getAttribute('open')) !== null
+    )
+      await family.locator('.history-details > summary').click();
+    await expect(family.locator('.history-inspection')).not.toBeVisible();
     await family
       .locator('.history-chart svg')
       .click({ position: { x: 120, y: 70 } });
+    await expect(family.locator('.history-inspection')).toBeVisible();
     await expect(family.locator('.history-value strong').first()).toContainText(
       '50,0',
     );
@@ -795,6 +828,37 @@ test('freshness uses server time and five-minute delivery cadence while retainin
   await expect(cards.nth(3).locator('.badge')).toContainText('Kello edellä');
   await expect(cards.nth(4).locator('.badge')).toContainText('Tuore');
   await expect(page.locator('.history-chart svg')).toBeVisible();
+  const owner = 'http://127.0.0.1:8789';
+  const familySetting = (enabled: boolean) =>
+    request.patch(`${owner}/api/family`, {
+      headers: { Origin: owner, 'X-Cabin-Request': '1' },
+      data: { enabled },
+    });
+  expect((await familySetting(true)).ok()).toBe(true);
+  try {
+    await page.goto('http://127.0.0.1:8790');
+    await expect(page.locator('.family-view')).toBeVisible();
+    // Simplification must hide only the redundant healthy label, never an
+    // old/future measurement warning or a failed refresh of cached readings.
+    await expect(cards.nth(0).locator('.badge')).toHaveCount(0);
+    await expect(cards.nth(0).locator('.detail-toggle')).toContainText(
+      '6 min sitten',
+    );
+    await expect(cards.nth(1).locator('.badge')).toContainText(
+      'Odottaa päivitystä',
+    );
+    await expect(cards.nth(2).locator('.badge')).toContainText('Vanhentunut');
+    await expect(cards.nth(3).locator('.badge')).toContainText('Kello edellä');
+    await expect(cards.nth(4).locator('.badge')).toHaveCount(0);
+    await page.route('**/api/current', (route) =>
+      route.fulfill({ status: 503, json: { error: 'unavailable' } }),
+    );
+    await page.getByRole('button', { name: 'Päivitä mittaukset' }).click();
+    await expect(page.getByRole('alert')).toContainText('vanhentuneita');
+    await expect(cards).toHaveCount(5);
+  } finally {
+    await familySetting(false);
+  }
 });
 
 test('home-screen installation has a valid manifest and only prompts after a click, with a manual fallback', async ({

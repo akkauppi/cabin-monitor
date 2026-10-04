@@ -127,6 +127,19 @@
   });
 </script>
 
+{#snippet readingHelp()}
+  <p>
+    Näkymä päivittyy minuutin välein. Anturin aika kertoo, milloin arvo
+    mitattiin. Viiden minuutin lähetysvälillä mittaus odottaa päivitystä yli
+    seitsemän minuutin kohdalla ja on vanhentunut yli yhdentoista minuutin
+    kohdalla. Viiva tarkoittaa puuttuvaa arvoa.
+  </p>
+  <p>
+    Ajat näytetään mökin aikavyöhykkeellä ({data?.site.timezone ??
+      'Europe/Helsinki'}). Erillisiä ilmoitusviestejä ei lähetetä.
+  </p>
+{/snippet}
+
 <svelte:head
   ><title>{data?.site.name ?? 'Mökki'} · Mökkimittari</title><meta
     name="description"
@@ -134,21 +147,43 @@
   /></svelte:head
 >
 
-<div class="shell">
+<div class="shell" class:family-view={shared}>
   <header class="masthead">
     <a href="/" class="brand" aria-label="Mökkimittarin etusivu"
       ><img class="brand-mark" src="/icons/app.svg" alt="" /> MÖKKIMITTARI</a
-    ><InstallApp />
+    >
+    {#if shared}
+      <div class="masthead-actions">
+        <button
+          class="refresh"
+          onclick={refresh}
+          disabled={loading}
+          aria-label="Päivitä mittaukset"
+          title="Päivitä mittaukset">↻</button
+        >
+        <details class="view-menu">
+          <summary>Valikko</summary>
+          <div class="view-menu-content">
+            <InstallApp />
+            <h2>Tietoa mittauksista</h2>
+            {@render readingHelp()}
+          </div>
+        </details>
+      </div>
+    {:else}<InstallApp />{/if}
   </header>
   <main>
-    <div class="heading">
-      <div>
-        <h1>{data?.site.name ?? 'Mökin olosuhteet'}</h1>
+    {#if shared}<h1 class="visually-hidden">Mökin olosuhteet</h1>
+    {:else}
+      <div class="heading">
+        <div>
+          <h1>{data?.site.name ?? 'Mökin olosuhteet'}</h1>
+        </div>
+        <button class="refresh" onclick={refresh} disabled={loading}
+          >Päivitä mittaukset <span aria-hidden="true">↻</span></button
+        >
       </div>
-      <button class="refresh" onclick={refresh} disabled={loading}
-        >Päivitä mittaukset <span aria-hidden="true">↻</span></button
-      >
-    </div>
+    {/if}
     {#if error}<div class="notice" role="alert">
         <strong
           >{loadedAt
@@ -163,7 +198,7 @@
       </div>{/if}
     {#if loading}<p role="status" class="empty">Ladataan mökin tietoja…</p>
     {:else if data}
-      <div class="section-label">
+      <div class="section-label" class:visually-hidden={shared}>
         <h2>Mittaukset</h2>
         <span
           >Päivitetty {loadedAt ? age(Math.floor(loadedAt / 1000)) : 'ei vielä'} ·
@@ -184,39 +219,49 @@
           <article class:stale={state !== 'Tuore'} class="sensor-card">
             <div class="card-top">
               <h3>{sensor.name}</h3>
-              <span class="badge" class:good={state === 'Tuore'}
-                >{state === 'Tuore' ? '●' : '◷'} {state}</span
-              >
+              {#if !shared || state !== 'Tuore'}<span
+                  class="badge"
+                  class:good={state === 'Tuore'}
+                  >{state === 'Tuore' ? '●' : '◷'} {state}</span
+                >{/if}
             </div>
             <div class="readings">
               <div>
                 <span class="value"
                   >{val(sensor.latest?.latest.temperature_c)}</span
-                ><span class="unit">°C</span><span class="measurement-label"
-                  >Lämpötila</span
+                ><span class="unit">°C</span><span
+                  class="measurement-label"
+                  class:visually-hidden={shared}>Lämpötila</span
                 >
               </div>
               <div class="humidity">
                 <span class="value small"
                   >{val(sensor.latest?.latest.humidity_pct)}</span
-                ><span class="unit">%</span><span class="measurement-label"
-                  >Kosteus</span
+                ><span class="unit">%</span><span
+                  class="measurement-label"
+                  class:visually-hidden={shared}>Kosteus</span
                 >
               </div>
             </div>
-            <p class="sample-age">
-              Mitattu {age(sensor.latest?.last_measurement_at)}
-            </p>
-            {#if sensor.latest?.quality_flags}<p class="quality">
+            {#if !shared}<p class="sample-age">
+                Mitattu {age(sensor.latest?.last_measurement_at)}
+              </p>{/if}
+            {#if !shared && sensor.latest?.quality_flags}<p class="quality">
                 ⚑ Laatuhuomiot: {sensor.latest.quality_flags} · katso mittauksen lisätiedot
               </p>{/if}
             <button
               class="detail-toggle"
+              aria-label={shared
+                ? `Mittauksen lisätiedot: ${sensor.name}, mitattu ${age(sensor.latest?.last_measurement_at)}`
+                : undefined}
               aria-expanded={selected === sensor.external_id}
               onclick={() =>
                 (selected =
                   selected === sensor.external_id ? null : sensor.external_id)}
-              >Mittauksen lisätiedot <span aria-hidden="true"
+              >{shared
+                ? age(sensor.latest?.last_measurement_at)
+                : 'Mittauksen lisätiedot'}
+              <span aria-hidden="true"
                 >{selected === sensor.external_id ? '−' : '+'}</span
               ></button
             >
@@ -247,11 +292,16 @@
                 <dd>{val(sensor.latest?.latest.pressure_pa, 0)} Pa</dd>
                 <dt>Näytteitä mittausjaksolla</dt>
                 <dd>{sensor.latest?.measurement_count ?? 0}</dd>
+                {#if shared && sensor.latest?.quality_flags}<dt>
+                    Laatuhuomiot
+                  </dt>
+                  <dd>{sensor.latest.quality_flags}</dd>{/if}
               </dl>{/if}
           </article>
         {/each}
       </div>
       {#if data.sensors.length}<History
+          compact={shared}
           sensors={data.sensors}
           timezone={data.site.timezone}
           serverTime={data.server_time}
@@ -317,25 +367,15 @@
               void refresh();
             }}
           />{/key}{/if}
-      <details class="explanation">
-        <summary>Mittausten tuoreus ja tulkinta</summary>
-        <p>
-          Tuoreus perustuu mittausaikaan ja lähetysväliin. Viiden minuutin
-          lähetysvälillä mittaus odottaa päivitystä yli seitsemän minuutin
-          kohdalla ja on vanhentunut yli yhdentoista minuutin kohdalla.
-          Mittauksen todellinen ikä näkyy aina. Viiva tarkoittaa puuttuvaa
-          arvoa.
-        </p>
-        <p>
-          Omistajan näkymässä voi seurata yhteyskatkoja ja palautumisia.
-          Erillisiä ilmoitusviestejä ei lähetetä.
-        </p>
-      </details>
+      {#if !shared}<details class="explanation">
+          <summary>Mittausten tuoreus ja tulkinta</summary>
+          {@render readingHelp()}
+        </details>{/if}
     {/if}
   </main>
-  <footer>
-    <span>Mökin olosuhdeseuranta</span><span
-      >{data?.site.timezone ?? 'Europe/Helsinki'}</span
-    >
-  </footer>
+  {#if !shared}<footer>
+      <span>Mökin olosuhdeseuranta</span><span
+        >{data?.site.timezone ?? 'Europe/Helsinki'}</span
+      >
+    </footer>{/if}
 </div>

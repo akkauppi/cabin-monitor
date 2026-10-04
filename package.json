@@ -71,5 +71,11 @@
     "@playwright/test": "1.63.0",
     "prettier": "3.9.9",
     "prettier-plugin-svelte": "4.1.1"
+  },
+  "overrides": {
+    "miniflare": {
+      "undici": "7.29.1",
+      "sharp": "0.35.4"
+    }
   }
 }

@@ -10,11 +10,13 @@
     timezone = 'Europe/Helsinki',
     serverTime,
     updateKey = '',
+    compact = false,
   }: {
     sensors: { id: number; name: string }[];
     timezone?: string;
     serverTime?: number;
     updateKey?: string;
+    compact?: boolean;
   } = $props();
   let sensorIds = $state<number[]>([]);
   let hours = $state(24);
@@ -26,6 +28,7 @@
   let failed = $state<number[]>([]);
   let ready = $state(false);
   let followingLatest = $state(true);
+  let inspectionOpen = $state(false);
   let loadedKey = '';
   let controller: AbortController | undefined;
   let generation = 0;
@@ -286,6 +289,10 @@
   }
   function inspect(event: PointerEvent) {
     if (!times.length) return;
+    if (compact && !inspectionOpen) {
+      if (event.type !== 'pointerdown') return;
+      inspectionOpen = true;
+    }
     const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
     const time =
       from +
@@ -357,10 +364,10 @@
 <section class="history-section" aria-labelledby="history-heading">
   <div class="section-label">
     <h2 id="history-heading">Historia</h2>
-    <span>Vertaa ulko- ja sisälämpötiloja</span>
+    {#if !compact}<span>Vertaa ulko- ja sisälämpötiloja</span>{/if}
   </div>
   <fieldset class="history-sensors">
-    <legend>Vertailtavat anturit</legend>
+    <legend class:visually-hidden={compact}>Vertailtavat anturit</legend>
     <div>
       {#each sensors as sensor, i (sensor.id)}
         <label
@@ -411,7 +418,9 @@
     <button onclick={() => move(-1)} aria-label="Edellinen ajanjakso"
       >← Edellinen</button
     >
-    <span>{dateTime(from, timezone)} – {dateTime(to, timezone)}</span>
+    <span class:visually-hidden={compact && followingLatest}
+      >{dateTime(from, timezone)} – {dateTime(to, timezone)}</span
+    >
     <button
       onclick={() => move(1)}
       disabled={end >= currentTime() - 60}
@@ -520,79 +529,98 @@
         <text x="12" y="18" class="chart-label">{unit}</text>
       </svg>
     </div>
-    <div class="history-inspection" aria-live="polite" aria-atomic="true">
-      <p class="history-time">
-        Sama mittausjakso: {dateTime(chosenFrom, timezone)} – {dateTime(
-          chosenUntil,
-          timezone,
-        )}
-      </p>
-      <div class="history-values">
-        {#each series as entry (entry.sensor.id)}
-          {@const point = entry.byTime.get(chosenAt)}
-          <div
-            class={`history-value ${entry.color}`}
-            data-sensor-id={entry.sensor.id}
-          >
-            <h3>
-              <svg class="series-swatch" viewBox="0 0 32 12" aria-hidden="true"
-                ><line x1="0" x2="32" y1="6" y2="6" class="chart-line" /><path
-                  d={symbol(entry.marker, 2.5)}
-                  transform="translate(16 6)"
-                  class="chart-point"
-                /></svg
-              >{entry.sensor.name}
-            </h3>
-            {#if point && point[metric] !== null}
-              <strong>{value(point[metric])} {unit}</strong>
-              <span
-                >Jakson alin {value(point[lowKey])} · ylin {value(
-                  point[highKey],
+    {#snippet inspection()}
+      <div class="history-inspection" aria-live="polite" aria-atomic="true">
+        <p class="history-time">
+          Sama mittausjakso: {dateTime(chosenFrom, timezone)} – {dateTime(
+            chosenUntil,
+            timezone,
+          )}
+        </p>
+        <div class="history-values">
+          {#each series as entry (entry.sensor.id)}
+            {@const point = entry.byTime.get(chosenAt)}
+            <div
+              class={`history-value ${entry.color}`}
+              data-sensor-id={entry.sensor.id}
+            >
+              <h3>
+                <svg
+                  class="series-swatch"
+                  viewBox="0 0 32 12"
+                  aria-hidden="true"
+                  ><line x1="0" x2="32" y1="6" y2="6" class="chart-line" /><path
+                    d={symbol(entry.marker, 2.5)}
+                    transform="translate(16 6)"
+                    class="chart-point"
+                  /></svg
+                >{entry.sensor.name}
+              </h3>
+              {#if point && point[metric] !== null}
+                <strong>{value(point[metric])} {unit}</strong>
+                <span
+                  >Jakson alin {value(point[lowKey])} · ylin {value(
+                    point[highKey],
+                  )}
+                  {unit}</span
+                >
+              {:else}<strong class="history-missing">Ei mittausta</strong>{/if}
+              <span class="period-extremes"
+                >Koko ajanjakso: alin {value(entry.minimum)} · ylin {value(
+                  entry.maximum,
                 )}
                 {unit}</span
               >
-            {:else}<strong class="history-missing">Ei mittausta</strong>{/if}
-            <span class="period-extremes"
-              >Koko ajanjakso: alin {value(entry.minimum)} · ylin {value(
-                entry.maximum,
-              )}
-              {unit}</span
-            >
-          </div>
-        {/each}
+            </div>
+          {/each}
+        </div>
       </div>
-    </div>
-    <label class="history-scrubber"
-      >Selaa mittauksia
-      <input
-        type="range"
-        min="0"
-        max={Math.max(0, times.length - 1)}
-        step="1"
-        bind:value={selected}
-        aria-valuetext={dateTime(chosenPosition, timezone)}
-      />
-    </label>
-    <p class="field-help">
-      Kosketa kuvaajaa tai siirrä liukusäädintä. Kaikilla antureilla on sama
-      aika- ja arvoasteikko. Viivat näyttävät näytteillä painotetut keskiarvot
-      ja vaaleat pystyviivat pienimmät ja suurimmat arvot. Katkos tarkoittaa
-      puuttuvaa tietoa.
-      {#if followingLatest}Kuvaaja päivittyy uusien mittausten mukana.{/if}
-      {#if source?.resolution === 'detail'}Viiva päättyy viimeisimpään
-        saapuneeseen havaintoon.{/if}
-      {#if source?.resolution === 'day'}Tarkkuus: vuorokausi (mökin paikallista
-        aikaa).
-      {:else}Tarkkuus: {(source?.bucket_seconds ?? 300) / 60} min.{/if}
-      {#if source?.resolution !== 'detail'}Kuluva tunti tai vuorokausi täydentyy
-        mittausten saapuessa.{/if}
-    </p>
+      <label class="history-scrubber"
+        >Selaa mittauksia
+        <input
+          type="range"
+          min="0"
+          max={Math.max(0, times.length - 1)}
+          step="1"
+          bind:value={selected}
+          aria-valuetext={dateTime(chosenPosition, timezone)}
+        />
+      </label>
+    {/snippet}
+    {#if compact}
+      <details class="history-details explanation" bind:open={inspectionOpen}>
+        <summary>Arvot ja ääriarvot</summary>
+        {@render inspection()}
+      </details>
+    {:else}{@render inspection()}{/if}
+    {#snippet chartHelp()}
+      <p class="field-help">
+        Kosketa kuvaajaa tai siirrä liukusäädintä. Kaikilla antureilla on sama
+        aika- ja arvoasteikko. Viivat näyttävät näytteillä painotetut keskiarvot
+        ja vaaleat pystyviivat pienimmät ja suurimmat arvot. Katkos tarkoittaa
+        puuttuvaa tietoa.
+        {#if followingLatest}Kuvaaja päivittyy uusien mittausten mukana.{/if}
+        {#if source?.resolution === 'detail'}Viiva päättyy viimeisimpään
+          saapuneeseen havaintoon.{/if}
+        {#if source?.resolution === 'day'}Tarkkuus: vuorokausi (mökin
+          paikallista aikaa).
+        {:else}Tarkkuus: {(source?.bucket_seconds ?? 300) / 60} min.{/if}
+        {#if source?.resolution !== 'detail'}Kuluva tunti tai vuorokausi
+          täydentyy mittausten saapuessa.{/if}
+      </p>
+    {/snippet}
+    {#if compact}
+      <details class="chart-help explanation">
+        <summary>Kuvaajan ohje</summary>
+        {@render chartHelp()}
+      </details>
+    {:else}{@render chartHelp()}{/if}
   {:else if !failed.length || histories.length}
     <div class="empty">
       <h3>Ei mittauksia tällä ajanjaksolla</h3>
       <p>
-        Historia alkaa anturin lisäämisestä. Ensimmäiset mittaukset saapuvat
-        yleensä viiden minuutin kuluessa.
+        {#if !compact}Historia alkaa anturin lisäämisestä.{/if}
+        Ensimmäiset mittaukset saapuvat yleensä viiden minuutin kuluessa.
       </p>
       {#if firstAvailable !== null}
         <button

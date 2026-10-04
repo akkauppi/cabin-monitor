@@ -1,7 +1,8 @@
 # Source and dependency review record
 
 Source pins reviewed 2026-10-02; D1 limits/pricing, Workers limits and Access
-session duration rechecked 2026-10-04. Other documentation retains its original review date; links are
+session duration rechecked 2026-10-04; selected npm security fixes reviewed
+2026-10-05. Other documentation retains its original review date; links are
 not a claim that Cloudflare's service is pinned. npm exact versions and integrity
 hashes are in `package.json` and `package-lock.json`. Installed package license
 metadata is audited by `npm run licenses`; actual license files must accompany
@@ -18,6 +19,20 @@ thereafter; the protocol and capacity script support the one-minute comparison.
 Migrations 0005–0007 implement aggregation, retention and bounded diagnostics.
 [History storage](history-storage.md) and [unattended operation](unattended-test.md)
 record their current policy and measured evidence.
+
+The 5 October security update keeps Wrangler 4.116.0 and Miniflare
+4.20260730.0 pinned. Scoped npm overrides select Miniflare's **Undici 7.29.1**
+and **Sharp 0.35.4**, including Sharp's patched native image libraries. These
+versions address the three reported high-severity advisories:
+[Undici TLS options](https://github.com/nodejs/undici/security/advisories/GHSA-w293-vg96-wgc3),
+[Undici private-cache parsing](https://github.com/nodejs/undici/security/advisories/GHSA-4cwx-7wf7-3272)
+and [Sharp/libheif](https://github.com/lovell/sharp/security/advisories/GHSA-rgj7-g3m4-5g8c).
+The same patches address the remaining reported lower-severity Undici alerts.
+Remove the overrides when an intentionally reviewed Cloudflare tooling update
+pins compatible fixed versions itself. The packages belong to development and
+deployment tooling; they are not linked into the S3 firmware. Exact changed
+platform-package licenses and integrity hashes were checked against the npm
+registry before updating the existing tool-only exceptions.
 
 | Source                                                                                                                                      | Finding used                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
