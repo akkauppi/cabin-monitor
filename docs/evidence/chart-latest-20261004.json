@@ -1,0 +1,127 @@
+{
+  "checked_at": "2026-10-04T11:06:34.314Z",
+  "scope": "Owner and family live history endpoint and refresh; bridge remains on firmware 0.4.3",
+  "causes": [
+    "Plotting at bucket starts shifted the latest observation backwards by up to almost five minutes.",
+    "Grouping by the last measurement split sensors from the same collection window across comparison buckets.",
+    "The history component did not follow the existing current-reading poll."
+  ],
+  "change": [
+    "Group detail by recorded collection end; retain observation-time range filtering.",
+    "Plot detail at each metric-containing observation timestamp and inspect its shared collection period.",
+    "Refresh on new current readings, retry failures, and advance the live range at least every five minutes without inventing measurements.",
+    "Keep a browsed historical range fixed and preserve an older inspected point on background refresh."
+  ],
+  "deployment": {
+    "dashboard": "fc597313-bc2e-4f2f-8f2d-ed69620c362b",
+    "family": "b6176b50-7d0b-4b7f-a9dd-88680bd13880",
+    "gateway_redeployed": false,
+    "firmware_updated": false,
+    "database_migration": false
+  },
+  "validation": {
+    "backend": {
+      "command": "npm test",
+      "passed": 69,
+      "failed": 0
+    },
+    "browser_existing": {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=/tmp/cabin-playwright npm run test:browser",
+      "existing_cases_passed": 12,
+      "new_cases_initially_failed": 2,
+      "initial_failure": "SVG float precision tolerance was too strict: approximately 0.000011 px difference. The final tolerance is sub-millipixel and the exact source timestamp is asserted separately."
+    },
+    "browser_final_focused": {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=/tmp/cabin-playwright npx playwright test tests/browser/history-live.spec.ts",
+      "passed": 2,
+      "failed": 0,
+      "includes_final_idle_refresh": true
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "errors": 0,
+      "warnings": 0
+    },
+    "build": {
+      "command": "npm run build",
+      "result": "pass"
+    },
+    "live_api": {
+      "checked_at": "2026-10-04T11:06:27.969127+00:00",
+      "result": "pass",
+      "all_four_latest_readings_share_collection_period": true,
+      "sensor_results": [
+        {
+          "sensor_number": 1,
+          "latest_timestamp_matches_current": true,
+          "endpoint_shift_forward_seconds": 4,
+          "latest_comparison_bucket": 1791111000,
+          "samples_and_extremes_preserved": true
+        },
+        {
+          "sensor_number": 2,
+          "latest_timestamp_matches_current": true,
+          "endpoint_shift_forward_seconds": 4,
+          "latest_comparison_bucket": 1791111000,
+          "samples_and_extremes_preserved": true
+        },
+        {
+          "sensor_number": 3,
+          "latest_timestamp_matches_current": true,
+          "endpoint_shift_forward_seconds": 3,
+          "latest_comparison_bucket": 1791111000,
+          "samples_and_extremes_preserved": true
+        },
+        {
+          "sensor_number": 4,
+          "latest_timestamp_matches_current": true,
+          "endpoint_shift_forward_seconds": 296,
+          "latest_comparison_bucket": 1791111000,
+          "samples_and_extremes_preserved": true
+        }
+      ]
+    },
+    "live_browser": {
+      "checked_at": "2026-10-04T11:06:34.314Z",
+      "result": "pass",
+      "view": "family",
+      "width": 390,
+      "sensors": 4,
+      "browser_errors": 0,
+      "mobile_overflow": false,
+      "refresh_without_reload": true,
+      "method": "Replay the earlier real current-reading snapshot once, then use the live current API on the minute poll; all history queries use the deployed API.",
+      "current_responses": 2,
+      "sensor_results": [
+        {
+          "sensor_number": 1,
+          "endpoint_matches_observation": true,
+          "seconds_before_query_end": 392
+        },
+        {
+          "sensor_number": 2,
+          "endpoint_matches_observation": true,
+          "seconds_before_query_end": 390
+        },
+        {
+          "sensor_number": 3,
+          "endpoint_matches_observation": true,
+          "seconds_before_query_end": 390
+        },
+        {
+          "sensor_number": 4,
+          "endpoint_matches_observation": true,
+          "seconds_before_query_end": 394
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Detailed point means are recalculated from unchanged observations using collection-end buckets; hourly/daily stored summaries are unchanged.",
+    "Observation timestamps locate an aggregate; individual sample timestamps inside a collection window are not stored.",
+    "The chart stops at the latest received observation; upload cadence and delivery still leave a real trailing margin.",
+    "The live browser check replays one earlier real current-reading response before following the real API; all history queries are live.",
+    "The unattended field test remains in progress."
+  ],
+  "private_artifacts": "Raw API snapshots, logs and screenshots remain under ignored .local/."
+}

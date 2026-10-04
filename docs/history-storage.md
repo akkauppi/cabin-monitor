@@ -9,22 +9,48 @@ An unavailable field contributes no fabricated zero or extreme.
 Hours are fixed UTC hours; daily bounds use the site's IANA time zone
 (`Europe/Helsinki` here). A local day can be 23 or 25 hours. The API returns
 both `at` and `until`; stored-summary charts use those boundaries when deciding
-whether points are consecutive. A five-minute window is assigned by its last valid
-measurement time. Individual sample timestamps within a window are not stored,
+whether points are consecutive. Stored hourly/daily summaries assign a five-minute
+window by its last valid measurement time. Individual sample timestamps within a window are not stored,
 so a window crossing an hour or midnight is not split between buckets.
 
-Detailed history also returns `temperature_window_start/end` and
-`humidity_window_start/end`: the earliest start and latest end of collection
-windows contributing that metric to each bucket. A last sample a few seconds
-either side of a five-minute boundary can put two consecutive windows in one
-bucket and leave the next bucket empty. The chart joins consecutive collection
-windows (allowing one second for timestamp rounding), rather than treating that
-empty bucket as an outage. Actual breaks between collection windows, absent
-metrics and missing summary buckets remain visible. No point or measurement is
-created for an empty bucket; the shared inspection still shows only recorded
-aggregates. These bounds describe collection windows, not continuous sample
-coverage inside an aggregate. Stored hourly/daily summaries retain their existing
-data and gap behavior; no migration or device update is required.
+Detailed history groups by the recorded **collection window end**, shared by
+sensors on the same bridge. It filters the requested range by actual observation
+time using the existing sensor/time index. This prevents last-packet jitter
+around a five-minute boundary from separating sensors from the same collection
+period or folding consecutive windows into a single apparent period. The `at`
+and `until` fields are comparison bucket keys, not invented sample timestamps.
+Near a range boundary, a valid point's bucket key can equal or exceed `to` even
+though its observation is inside the requested half-open range.
+
+`temperature_observed_at` and `humidity_observed_at` give the last recorded
+observation containing each metric. Detailed charts plot the mean, extrema and
+inspection marker at that time, rather than rounding the point backwards to
+the bucket start. Inspection selects a shared collection period and displays
+its contributing window bounds. It does not replace an absent period with a
+nearby value. A mean still describes all samples contributing to its bucket;
+it is not the instantaneous value shown on a current-reading card.
+
+`temperature_window_start/end` and `humidity_window_start/end` retain the
+earliest start and latest end of collection windows contributing each metric.
+The chart joins consecutive collection windows, allowing one second for
+timestamp rounding. Actual collection breaks, absent metrics and missing
+summary buckets remain visible. These bounds describe collection windows, not
+continuous sample coverage inside an aggregate. No measurement is created or
+extended to the present. Original observations and stored hourly/daily
+summaries are unchanged; detail bucket membership is computed at read time.
+No migration or device update is required.
+
+The current-period chart follows the existing one-minute current-reading poll
+and refreshes when a sensor's latest measurement/receipt changes. An unchanged
+poll does not immediately repeat all history queries. At least once every five
+minutes the live range advances, so an actual outage grows at the right edge
+even without new measurements. Background updates retain
+the inspected period if it still exists, or follow the newest point if that
+was selected. Failed history requests retry on a subsequent poll. Browsing
+older ranges pauses following; **Nyt** resumes it. The live query's exclusive
+upper bound is one second after server time, so observations from the server's
+current second are included. The line stops at the last received observation;
+the remaining margin reflects upload cadence, delivery or a real outage.
 
 New observations, current state, evaluation work and both summaries commit in
 the same D1 transaction. A failed summary prevents acknowledgement. Retries

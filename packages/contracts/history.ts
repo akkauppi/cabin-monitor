@@ -14,6 +14,9 @@ export type HistoryPoint = {
   temperature_window_end?: number | null;
   humidity_window_start?: number | null;
   humidity_window_end?: number | null;
+  // Last recorded observation containing the metric, independent of bucket key.
+  temperature_observed_at?: number | null;
+  humidity_observed_at?: number | null;
 };
 export type History = {
   sensor: { id: number; name: string };

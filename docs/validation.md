@@ -39,6 +39,39 @@ expected collection breaks, no overflow and no browser errors. Owner behavior
 was browser-tested locally; both Worker deployments completed. See
 [dated web evidence](evidence/chart-continuity-20261004.json).
 
+## Latest history point and live refresh, 4 October 2026
+
+The follow-up at **14:06 Europe/Helsinki** corrects two limits of the first
+chart fix: points were still drawn at rounded bucket starts, and history did
+not follow the current-reading poll. Read-time detail grouping now uses the
+collection end shared by sensors; plotting uses each metric's recorded
+observation time. The original observations and stored hourly/daily summaries
+remain unchanged. A live query includes the server's current second using an
+exclusive upper bound one second later.
+
+The full backend run passed **69 tests**, including aligned sensor windows,
+precise endpoint timestamps, genuine metric gaps, weighted means and the
+exclusive range boundary. TypeScript/Svelte checks and the production build
+passed. Twelve existing Playwright cases passed in the broad run. The two new
+owner/family cases then passed after adjusting the test's SVG floating-point
+tolerance and adding the five-minute idle refresh. They verify actual SVG
+coordinates, shared inspection, automatic updates, request deduplication,
+preservation of an inspected point, failure/retry, frozen historical navigation,
+resuming with **Nyt**, and a growing outage margin without invented points.
+
+Live API checks preserved sample totals and extrema in the earlier audit range.
+Every last plotted timestamp matches the corresponding current-reading
+snapshot; the largest correction was **296 seconds**. A mobile browser first
+replayed that earlier real current-reading snapshot, then used the real current
+API on its next minute poll. All history queries used the deployed API. The
+chart updated without reload, included all four latest readings, and had no
+overflow or browser errors. This is a controlled browser replay, not an
+additional physical bridge or elapsed-time reliability test.
+
+See [dated latest-point evidence](evidence/chart-latest-20261004.json). A genuine
+trailing margin still represents the time since the last received observation;
+the web chart cannot show measurements the bridge has not uploaded yet.
+
 ## Physical recovery and unattended start
 
 | Test                  | Observed result                                                                                                                                   |

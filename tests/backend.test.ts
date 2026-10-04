@@ -1012,7 +1012,7 @@ test('history preserves weighted means and extremes, excludes unknown time and e
   );
 });
 
-test('detail history retains source windows across bucket jitter and real gaps, separately for each metric', async () => {
+test('detail history aligns collection windows despite sample jitter and retains actual observation times and metric gaps', async () => {
   const base = Math.floor((Date.now() / 1000 - 3600) / 300) * 300;
   const windows = [
     [-295, 5, 4],
@@ -1047,7 +1047,7 @@ test('detail history retains source windows across bucket jitter and real gaps, 
   );
   assert.deepEqual(
     history.points.map((p) => p.at),
-    [base, base + 600, base + 900],
+    [base, base + 300, base + 600, base + 900],
   );
   assert.deepEqual(
     history.points.map((p) => [
@@ -1055,7 +1055,8 @@ test('detail history retains source windows across bucket jitter and real gaps, 
       p.temperature_window_end,
     ]),
     [
-      [base - 295, base + 305],
+      [base - 295, base + 5],
+      [base + 5, base + 305],
       [base + 305, base + 605],
       [base + 800, base + 1000],
     ],
@@ -1064,11 +1065,21 @@ test('detail history retains source windows across bucket jitter and real gaps, 
     history.points.map((p) => [p.humidity_window_start, p.humidity_window_end]),
     [
       [base - 295, base + 5],
+      [null, null],
       [base + 305, base + 605],
       [base + 800, base + 1000],
     ],
   );
-  assert.equal(history.points[0].samples, 2 * windows[0].measurement_count);
+  assert.deepEqual(
+    history.points.map((p) => p.temperature_observed_at),
+    windows.map((r) => r.last_measurement_at),
+  );
+  assert.deepEqual(
+    history.points.map((p) => p.humidity_observed_at),
+    [base + 4, null, base + 604, base + 999],
+  );
+  assert.equal(history.points[1].humidity, null);
+  assert.equal(history.points[0].samples, windows[0].measurement_count);
   assert.equal(
     history.points[0].temperature,
     windows[0].temperature.sum / windows[0].temperature.count,
@@ -1079,6 +1090,40 @@ test('detail history retains source windows across bucket jitter and real gaps, 
     history.points[0].humidity,
     windows[0].humidity.sum / windows[0].humidity.count,
   );
+
+  // A second sensor's last sample is across the five-minute boundary, but it
+  // belongs to exactly the same collection window and comparison interval.
+  const second = (await getCurrent(db, 'site-demo')).sensors[1];
+  const paired = {
+    ...windows[1],
+    record_id: record().record_id,
+    sensor_id: second.external_id,
+    last_measurement_at: base + 303,
+    last_packet_at: base + 304,
+  };
+  assert.equal((await post([paired])).status, 200);
+  const other = await getHistory(
+    db,
+    'site-demo',
+    new URL(
+      `https://localhost/api/history?sensor=${second.id}&from=${base - 300}&to=${base + 1200}`,
+    ),
+  );
+  assert.equal(other.points[0].at, history.points[1].at);
+  assert.equal(other.points[0].temperature_observed_at, base + 303);
+
+  // The bucket key may equal the exclusive upper bound even though its actual
+  // last observation is inside the range. Keep and plot that observation.
+  const edge = await getHistory(
+    db,
+    'site-demo',
+    new URL(
+      `https://localhost/api/history?sensor=${id}&from=${base}&to=${base + 300}`,
+    ),
+  );
+  assert.equal(edge.points.length, 2);
+  assert.equal(edge.points[1].at, edge.to);
+  assert.equal(edge.points[1].temperature_observed_at, base + 299);
 });
 
 test('family sharing defaults off, is admin/CSRF controlled, exposes only reads, and revokes immediately', async () => {

@@ -259,6 +259,12 @@
           sensors={data.sensors}
           timezone={data.site.timezone}
           serverTime={data.server_time}
+          updateKey={data.sensors
+            .map(
+              (s) =>
+                `${s.id}:${s.received_at}:${s.latest?.last_measurement_at}`,
+            )
+            .join(',')}
         />{/if}
       {#if !shared}<section
           class="gateway-section"

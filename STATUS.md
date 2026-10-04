@@ -34,21 +34,29 @@ With one bridge's 30-day health history, the five-sensor local capacity model is
 
 The owner and family charts were corrected at **13:46 Europe/Helsinki on 4 October**: five-minute bucket rounding had created apparent gaps despite continuous collection. Detailed charts now check the contributing collection windows for each metric. Live verification removed one false gap per sensor from the saved audit interval while preserving all stored aggregate values and actual collection breaks. The bridge and database schema were unchanged. [Chart correction evidence](docs/evidence/chart-continuity-20261004.json).
 
+A follow-up verified at **14:06** corrected the latest endpoint and live updates.
+Detailed comparison buckets now use collection ends shared by the sensors, while
+points use their recorded observation times. One latest point had been plotted
+296 seconds too far left. All four latest readings now share the correct
+inspection period. The current-period chart follows new readings, preserves an
+older inspected point, retries failed refreshes and advances during an outage;
+browsing historical ranges pauses following. [Latest-point evidence](docs/evidence/chart-latest-20261004.json).
+
 ## Verification completed
 
-| Check                      | Result and scope                                                                                                                                          |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web/backend                | 69 tests passed in the full run after the chart correction                                                                                                |
-| Browser                    | Four focused comparison/family cases and the live family mobile chart passed after the correction; the preceding full ten-case run also passed            |
-| TypeScript/Svelte          | Zero errors or warnings; application build passed                                                                                                         |
-| Python tools               | 18 tests passed: five setup/backup and 13 USB client tests                                                                                                |
-| Firmware host              | Parser, clock/RTC model, journal power-cut model, actor selection, discovery, setup QR/socket and Finnish views passed; wire/schema and ACK suites passed |
-| Firmware target            | Signed 0.4.3 built with pinned ESP-IDF v5.5.2; image fits with 62% app-slot space free                                                                    |
-| Watchdog on device         | Suspended uploader caused task-watchdog reset; cloud recovery in 66.9 seconds                                                                             |
-| Wi-Fi on device            | 90-second interruption recovered in 93.2 seconds, same boot, measurements continued                                                                       |
-| OTA on device              | Pending candidate restarted and rolled back; a new request succeeded; final 0.4.3 confirmed after a dated current-boot upload                             |
-| External-supply cold start | Passed with battery disconnected; all four current-boot readings verified in cloud                                                                        |
-| Backup rehearsal           | Private database snapshots restored locally with integrity/content checks; full-flash backup retained privately                                           |
+| Check                      | Result and scope                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web/backend                | 69 tests passed in the full run after the chart correction                                                                                                    |
+| Browser                    | Twelve existing cases passed; two new owner/family live-history cases passed after the final adjustment; deployed family endpoint/refresh verification passed |
+| TypeScript/Svelte          | Zero errors or warnings; application build passed                                                                                                             |
+| Python tools               | 18 tests passed: five setup/backup and 13 USB client tests                                                                                                    |
+| Firmware host              | Parser, clock/RTC model, journal power-cut model, actor selection, discovery, setup QR/socket and Finnish views passed; wire/schema and ACK suites passed     |
+| Firmware target            | Signed 0.4.3 built with pinned ESP-IDF v5.5.2; image fits with 62% app-slot space free                                                                        |
+| Watchdog on device         | Suspended uploader caused task-watchdog reset; cloud recovery in 66.9 seconds                                                                                 |
+| Wi-Fi on device            | 90-second interruption recovered in 93.2 seconds, same boot, measurements continued                                                                           |
+| OTA on device              | Pending candidate restarted and rolled back; a new request succeeded; final 0.4.3 confirmed after a dated current-boot upload                                 |
+| External-supply cold start | Passed with battery disconnected; all four current-boot readings verified in cloud                                                                            |
+| Backup rehearsal           | Private database snapshots restored locally with integrity/content checks; full-flash backup retained privately                                               |
 
 See [release evidence](docs/evidence/unattended-20261004.json) and the [validation ledger](docs/validation.md). Compiled code, simulations and browser screenshots do not substitute for physical or elapsed-time evidence.
 

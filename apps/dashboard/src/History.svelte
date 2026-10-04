@@ -9,10 +9,12 @@
     sensors,
     timezone = 'Europe/Helsinki',
     serverTime,
+    updateKey = '',
   }: {
     sensors: { id: number; name: string }[];
     timezone?: string;
     serverTime?: number;
+    updateKey?: string;
   } = $props();
   let sensorIds = $state<number[]>([]);
   let hours = $state(24);
@@ -23,6 +25,8 @@
   let busy = $state(false);
   let failed = $state<number[]>([]);
   let ready = $state(false);
+  let followingLatest = $state(true);
+  let loadedKey = '';
   let controller: AbortController | undefined;
   let generation = 0;
   let chartWidth = $state(640);
@@ -48,6 +52,18 @@
   const highKey = $derived(
     `${metric}_max` as 'temperature_max' | 'humidity_max',
   );
+  const observedKey = $derived(
+    `${metric}_observed_at` as
+      'temperature_observed_at' | 'humidity_observed_at',
+  );
+  const windowStartKey = $derived(
+    `${metric}_window_start` as
+      'temperature_window_start' | 'humidity_window_start',
+  );
+  const windowEndKey = $derived(
+    `${metric}_window_end` as 'temperature_window_end' | 'humidity_window_end',
+  );
+  const pointAt = (point: HistoryPoint) => point[observedKey] ?? point.at;
   const series = $derived(
     histories.map((data) => ({
       ...data,
@@ -75,11 +91,39 @@
       ),
     })),
   );
+  const chosenPoints = $derived(
+    series
+      .map((s) => s.byTime.get(chosenAt))
+      .filter((p): p is HistoryPoint => !!p && p[metric] !== null),
+  );
+  const chosenFrom = $derived(
+    chosenPoints.length
+      ? Math.min(...chosenPoints.map((p) => p[windowStartKey] ?? p.at))
+      : chosenAt,
+  );
   const chosenUntil = $derived(
-    Math.max(
-      chosenAt ?? from,
-      ...series.map((s) => s.byTime.get(chosenAt)?.until ?? 0),
-    ),
+    chosenPoints.length
+      ? Math.max(...chosenPoints.map((p) => p[windowEndKey] ?? p.until))
+      : chosenAt,
+  );
+  const chosenPosition = $derived(
+    chosenPoints.length ? Math.max(...chosenPoints.map(pointAt)) : chosenAt,
+  );
+  const inspectionTimes = $derived(
+    times
+      .map((at) => ({
+        at,
+        position: Math.max(
+          ...series.map((s) => {
+            const p = s.byTime.get(at);
+            return p && p[metric] !== null ? pointAt(p) : -Infinity;
+          }),
+        ),
+      }))
+      .map((t) => ({
+        ...t,
+        position: Number.isFinite(t.position) ? t.position : t.at,
+      })),
   );
   const firstAvailable = $derived(
     histories.reduce<number | null>(
@@ -106,7 +150,7 @@
     return { min: min - padding, max: max + padding };
   });
   const x = (at: number) =>
-    58 + ((Math.max(from, at) - from) / (to - from)) * plotWidth;
+    58 + ((Math.min(to, Math.max(from, at)) - from) / (to - from)) * plotWidth;
   const y = (n: number) =>
     224 - ((n - bounds.min) / (bounds.max - bounds.min)) * 196;
   function symbol(index: number, r: number) {
@@ -146,19 +190,22 @@
         (start != null && previousEnd != null
           ? start > previousEnd + 1
           : p.at > previous.until);
-      result += `${move ? 'M' : 'L'}${x(p.at)},${y(v)} `;
+      result += `${move ? 'M' : 'L'}${x(pointAt(p))},${y(v)} `;
       previous = p;
     }
     return result;
   }
-  async function load() {
+  async function load(background = false) {
     const revision = ++generation;
     controller?.abort();
-    histories = [];
-    failed = [];
-    selected = 0;
+    loadedKey = updateKey;
+    if (!background) {
+      histories = [];
+      failed = [];
+      selected = 0;
+    }
     const ids = [...sensorIds];
-    busy = ids.length > 0;
+    busy = !background && ids.length > 0;
     if (!ids.length) return;
     const pending = new AbortController();
     controller = pending;
@@ -181,15 +228,22 @@
         }),
       );
       if (revision !== generation) return;
+      const inspected = chosenAt;
+      const atLatest = selected >= times.length - 1;
       histories = results.flatMap((r) =>
         r.status === 'fulfilled' ? [r.value] : [],
       );
       failed = results.flatMap((r, i) =>
         r.status === 'rejected' ? [ids[i]] : [],
       );
+      const nextTimes = [
+        ...new Set(histories.flatMap((h) => h.points.map((p) => p.at))),
+      ].sort((a, b) => a - b);
       selected = Math.max(
         0,
-        new Set(histories.flatMap((h) => h.points.map((p) => p.at))).size - 1,
+        background && !atLatest
+          ? nextTimes.indexOf(inspected)
+          : nextTimes.length - 1,
       );
     } finally {
       clearTimeout(timer);
@@ -211,10 +265,19 @@
   }
   function range(next: number) {
     hours = next;
+    if (followingLatest) end = currentTime() + 1;
     void load();
   }
   function move(direction: number) {
-    end = Math.min(currentTime(), end + direction * hours * 3600);
+    const latest = currentTime() + 1;
+    end = Math.min(latest, end + direction * hours * 3600);
+    followingLatest = end >= latest;
+    void load();
+  }
+  function goToNow() {
+    followingLatest = true;
+    // The API's upper bound is exclusive; include readings from this second.
+    end = currentTime() + 1;
     void load();
   }
   function inspect(event: PointerEvent) {
@@ -225,14 +288,17 @@
       ((((event.clientX - rect.left) / rect.width) * chartWidth - 58) /
         plotWidth) *
         (to - from);
-    selected = times.reduce(
-      (best, at, i) =>
-        Math.abs(at - time) < Math.abs(times[best] - time) ? i : best,
+    selected = inspectionTimes.reduce(
+      (best, point, i) =>
+        Math.abs(point.position - time) <
+        Math.abs(inspectionTimes[best].position - time)
+          ? i
+          : best,
       0,
     );
   }
   onMount(() => {
-    end = currentTime();
+    end = currentTime() + 1;
     sensorIds = sensors.map((s) => s.id);
     try {
       const saved: unknown = JSON.parse(
@@ -251,6 +317,25 @@
       ++generation;
       controller?.abort();
     };
+  });
+  $effect(() => {
+    const key = updateKey;
+    const time = serverTime;
+    if (ready)
+      untrack(() => {
+        // Follow the existing current-reading poll, without another timer or
+        // repeated history queries for every unchanged minute poll. Advance at
+        // least every five minutes so a real outage grows visibly at the right.
+        // Keep older browsed ranges fixed; retry failures on the next poll.
+        const latest = (time ?? currentTime()) + 1;
+        if (
+          followingLatest &&
+          (key !== loadedKey || failed.length || latest - end >= 300)
+        ) {
+          end = latest;
+          void load(true);
+        }
+      });
   });
   $effect(() => {
     const available = sensors.map((s) => s.id);
@@ -328,12 +413,7 @@
       disabled={end >= currentTime() - 60}
       aria-label="Seuraava ajanjakso">Seuraava →</button
     >
-    <button
-      onclick={() => {
-        end = currentTime();
-        void load();
-      }}>Nyt</button
-    >
+    <button aria-pressed={followingLatest} onclick={goToNow}>Nyt</button>
   </div>
   {#if failed.length}
     <p class="notice" role="alert">
@@ -393,8 +473,8 @@
             {#each entry.points as p}
               {#if p[lowKey] !== null && p[highKey] !== null}
                 <line
-                  x1={x(p.at)}
-                  x2={x(p.at)}
+                  x1={x(pointAt(p))}
+                  x2={x(pointAt(p))}
                   y1={y(p[lowKey]!)}
                   y2={y(p[highKey]!)}
                   class="chart-range"
@@ -402,7 +482,8 @@
               {/if}
               {#if p[metric] !== null}<path
                   d={symbol(entry.marker, 2.2)}
-                  transform={`translate(${x(p.at)} ${y(p[metric]!)})`}
+                  transform={`translate(${x(pointAt(p))} ${y(p[metric]!)})`}
+                  data-at={pointAt(p)}
                   class="chart-point"
                 />{/if}
             {/each}
@@ -411,8 +492,8 @@
         {/each}
         {#if chosenAt !== undefined}
           <line
-            x1={x(chosenAt)}
-            x2={x(chosenAt)}
+            x1={x(chosenPosition)}
+            x2={x(chosenPosition)}
             y1="22"
             y2="230"
             class="chart-cursor"
@@ -422,7 +503,7 @@
             {#if point && point[metric] !== null}
               <path
                 d={symbol(entry.marker, 5)}
-                transform={`translate(${x(chosenAt)} ${y(point[metric]!)})`}
+                transform={`translate(${x(pointAt(point))} ${y(point[metric]!)})`}
                 class={`chart-dot ${entry.color}`}
               />
             {/if}
@@ -437,8 +518,8 @@
     </div>
     <div class="history-inspection" aria-live="polite" aria-atomic="true">
       <p class="history-time">
-        Sama mittausjakso: {dateTime(Math.max(from, chosenAt), timezone)} – {dateTime(
-          Math.min(to, chosenUntil),
+        Sama mittausjakso: {dateTime(chosenFrom, timezone)} – {dateTime(
+          chosenUntil,
           timezone,
         )}
       </p>
@@ -485,7 +566,7 @@
         max={Math.max(0, times.length - 1)}
         step="1"
         bind:value={selected}
-        aria-valuetext={dateTime(chosenAt, timezone)}
+        aria-valuetext={dateTime(chosenPosition, timezone)}
       />
     </label>
     <p class="field-help">
@@ -493,6 +574,9 @@
       aika- ja arvoasteikko. Viivat näyttävät näytteillä painotetut keskiarvot
       ja vaaleat pystyviivat pienimmät ja suurimmat arvot. Katkos tarkoittaa
       puuttuvaa tietoa.
+      {#if followingLatest}Kuvaaja päivittyy uusien mittausten mukana.{/if}
+      {#if source?.resolution === 'detail'}Viiva päättyy viimeisimpään
+        saapuneeseen havaintoon.{/if}
       {#if source?.resolution === 'day'}Tarkkuus: vuorokausi (mökin paikallista
         aikaa).
       {:else}Tarkkuus: {(source?.bucket_seconds ?? 300) / 60} min.{/if}
@@ -509,7 +593,8 @@
       {#if firstAvailable !== null}
         <button
           onclick={() => {
-            end = Math.min(currentTime(), firstAvailable! + hours * 3600);
+            end = Math.min(currentTime() + 1, firstAvailable! + hours * 3600);
+            followingLatest = end >= currentTime() + 1;
             void load();
           }}>Näytä ensimmäiset mittaukset</button
         >

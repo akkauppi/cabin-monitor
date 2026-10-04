@@ -74,8 +74,11 @@ export async function getHistory(
     resolution === 'detail'
       ? db
           .prepare(
-            `SELECT CAST(observed_at / ?1 AS INTEGER) * ?1 AS at,
-      (CAST(observed_at / ?1 AS INTEGER) + 1) * ?1 AS until,
+            // Collection ends are shared by sensors; last-packet jitter must
+            // not move one sensor into a different comparison bucket. Keep
+            // observed_at for range filtering and the actual plotted position.
+            `SELECT CAST(window_end / ?1 AS INTEGER) * ?1 AS at,
+      (CAST(window_end / ?1 AS INTEGER) + 1) * ?1 AS until,
       SUM(json_extract(payload,'$.temperature.sum')) / NULLIF(1.0 * SUM(json_extract(payload,'$.temperature.count')),0) AS temperature,
       MIN(json_extract(payload,'$.temperature.min')) AS temperature_min,
       MAX(json_extract(payload,'$.temperature.max')) AS temperature_max,
@@ -86,6 +89,8 @@ export async function getHistory(
       MAX(CASE WHEN json_extract(payload,'$.temperature.count')>0 THEN window_end END) AS temperature_window_end,
       MIN(CASE WHEN json_extract(payload,'$.humidity.count')>0 THEN window_start END) AS humidity_window_start,
       MAX(CASE WHEN json_extract(payload,'$.humidity.count')>0 THEN window_end END) AS humidity_window_end,
+      MAX(CASE WHEN json_extract(payload,'$.temperature.count')>0 THEN observed_at END) AS temperature_observed_at,
+      MAX(CASE WHEN json_extract(payload,'$.humidity.count')>0 THEN observed_at END) AS humidity_observed_at,
       SUM(measurement_count) AS samples
       FROM observations WHERE sensor_id=?2 AND observed_at>=?3 AND observed_at<?4
       GROUP BY at ORDER BY at LIMIT 746`,

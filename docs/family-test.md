@@ -34,6 +34,15 @@ Kaikki alla näkyvät arvot koskevat samaa mittausjaksoa. Puuttuva arvo merkitä
 **Ei mittausta**, eikä sitä korvata toisen ajankohdan arvolla. Kunkin anturin
 koko valitun ajanjakson alin ja ylin arvo näkyvät myös.
 
+Nykyhetken kuvaaja päivittyy uusien mittausten mukana ilman sivun lataamista
+uudelleen. Aiemman ajanjakson selaaminen pitää näkymän paikallaan; **Nyt**
+palauttaa automaattisen seurannan. Tarkassa kuvaajassa piste sijoitetaan
+tallennetun havainnon aikaan. Saman keruujakson anturit näkyvät samassa
+tarkastelussa, vaikka viimeiset radioviestit osuisivat viiden minuutin rajan
+eri puolille. Viiva päättyy viimeisimpään saapuneeseen havaintoon. Oikeaan
+reunaan voi jäädä tilaa seuraavaa, yleensä viiden minuutin välein tulevaa
+lähetystä odottaessa; viivaa ei jatketa keksityillä mittauksilla.
+
 Viiva on näytemäärillä painotettu keskiarvo, ja vaaleat pystyviivat näyttävät
 pienimmän ja suurimman arvon. Tarkkuus on enintään vuorokauden näkymässä viisi
 minuuttia, viikkonäkymässä puoli tuntia, kuukausinäkymässä tunti ja
