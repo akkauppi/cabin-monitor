@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "scope": "Milestone 2 host journal and storage selection evidence",
+  "prepared_date": "2026-10-03",
+  "environment": {
+    "kind": "local host; tests use emulated NOR and no hardware interfaces",
+    "kernel": "Linux 7.1.5-76070105-generic",
+    "machine": "x86_64",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "sanitizers": ["AddressSanitizer", "UndefinedBehaviorSanitizer"],
+    "leak_detection": false
+  },
+  "tests": [
+    {
+      "command": "sh firmware/tests/journal.sh",
+      "started_at_utc": "2026-10-02T21:15:01.101941+00:00",
+      "exit_code": 0,
+      "stdout": [
+        "PASS: durable append, immutable retry, idempotent persisted acknowledgement, bidirectional iteration",
+        "PASS: 421 append and five acknowledgement byte-boundary power cuts; earlier committed records preserved",
+        "PASS: 4709 byte cuts through sector reclamation; loss checkpoint survives reboot, unaffected records preserved",
+        "PASS: 8809 byte cuts through metadata rollover + sector reclamation; loss checkpoint survives reboot, unaffected records preserved",
+        "PASS: persistent quarantine copies, reason codes, separate eviction counter, no poisoned-head blockage",
+        "PASS: 425 quarantine byte cuts; copy commits before retry exclusion and reboot completes interrupted exclusion",
+        "PASS: committed-record corruption and unknown nonblank partitions fail closed without erasure",
+        "PASS: mixed acknowledged/pending reclamation counts only lost history; external-loss checkpoint and 150 consecutive metadata cuts",
+        "PASS: partition=10354688 bytes capacity=22716 records; 72h*5 sensors/min=21600 records retained; full ring loses exactly oldest nine",
+        "journal tests passed (host NOR simulation; no physical flash or power test)"
+      ],
+      "stderr": []
+    },
+    {
+      "command": "sh firmware/tests/journal_actor.sh",
+      "started_at_utc": "2026-10-02T21:15:23.402971+00:00",
+      "exit_code": 0,
+      "stdout": [
+        "PASS: actual actor selection sends latest five sensor windows first and bounded oldest backlog afterward",
+        "PASS: empty reconnect window cannot hide preceding fresh measurement behind historical backlog",
+        "PASS: invalid stored codec payload quarantined without blocking; real actor acknowledgement/rejection handling survives reopen and duplicate finish",
+        "PASS: removed sensor assignments still allow old records to drain",
+        "PASS: loss aggregation and codec immutable byte roundtrip/time-unknown/rejected reserved bytes",
+        "storage selection tests passed; task scheduling and timing remain target tests"
+      ],
+      "stderr": []
+    }
+  ],
+  "capacity": {
+    "partition_bytes": 10354688,
+    "sector_bytes": 4096,
+    "reserved_sectors": 4,
+    "data_sectors": 2524,
+    "slot_bytes": 448,
+    "payload_max_bytes": 384,
+    "slots_per_sector": 9,
+    "total_records": 22716,
+    "records_actually_retained_across_reopen_without_loss": 21600,
+    "represented_sensor_count": 5,
+    "represented_interval_seconds": 60,
+    "represented_hours": 72,
+    "loss_when_first_full_sector_reclaimed": 9,
+    "nominal_hours_5_sensors_60_seconds": 75.72,
+    "nominal_hours_5_sensors_300_seconds": 378.6,
+    "nominal_hours_4_sensors_300_seconds": 473.25
+  },
+  "fault_injection_cases": {
+    "append_byte_boundaries": 421,
+    "acknowledgement_byte_boundaries": 5,
+    "data_sector_reclamation_byte_boundaries": 4709,
+    "metadata_rotation_and_reclamation_byte_boundaries": 8809,
+    "quarantine_byte_boundaries": 425,
+    "consecutive_interrupted_metadata_writes": 150
+  },
+  "model": {
+    "program": "emulated NOR permits only one-to-zero programming",
+    "erase": "4 KiB erase with interrupted byte-prefix completion",
+    "reopen": "after each injected failure, fault removed and actual journal reopened",
+    "actor": "actual batch-selection/finish routines; uncalled FreeRTOS task paths discarded at link time"
+  },
+  "source_sha256": {
+    "firmware/components/cabin_journal/cabin_journal.c": "e63dc0d2765af8f213715c2d51d0c37f4219e7a64c55633f1200b249fabace15",
+    "firmware/components/cabin_journal/include/cabin_journal.h": "df650aee7bf869737c02bba9e15a6584b34e96c01014247930911368ac9adf26",
+    "firmware/components/cabin_journal/partition.c": "6c8fc1c80ba4ef5d7625ea4c1c1e92d916d5555470ec20e53daa8559f6bd9604",
+    "firmware/main/storage.c": "cf960293b3d457e6bcc44108603bc73ea19adc3091c56f438fe2c87371de03d0",
+    "firmware/main/storage.h": "c083dadd476f0e0b2d1241d3f0320f803e3afa258c4d0e217b128de09e2a2ab5",
+    "firmware/components/cabin_record/record.c": "fcd6726650d87af44eb1a2725be1591ca796ed43ab0752cc6c9f4771282d9464",
+    "firmware/components/cabin_record/include/cabin_record.h": "f56eca7d40dab9cfe677be8fd4f45118ba84bb2e27ab03f6a9566a7e3fc0902d",
+    "firmware/tests/journal_test.c": "a234e0aa6b2455aa8899ca6d029ecee883a9294157db24d9778a7ca6110b26e0",
+    "firmware/tests/journal_actor_test.c": "48a98d8380359ab3f697c0453a430bda3127fe6eb283f339d1ab6a6f6092c7b1"
+  },
+  "not_measured": [
+    "physical flash interruption or electrical behavior",
+    "ESP32 task scheduler interleavings",
+    "physical flash endurance",
+    "ESP32 current consumption or battery life",
+    "BLE/Wi-Fi coexistence during flash operations",
+    "Cloudflare remote rows/CPU/storage",
+    "multi-day hardware soak"
+  ],
+  "target_compilation": "tracked separately in firmware/build-evidence.json and docs/validation.md; not asserted by this host report"
+}

@@ -1,0 +1,4 @@
+# Preserve the checksum-pinned upstream QR library byte for byte.
+# Its original trailing whitespace is retained; other source checks stay enabled.
+firmware/components/cabin_setup_qr/qrcodegen.c whitespace=-blank-at-eol
+firmware/components/cabin_setup_qr/qrcodegen.h whitespace=-blank-at-eol

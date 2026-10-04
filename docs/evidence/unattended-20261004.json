@@ -1,0 +1,193 @@
+{
+  "checked_at": "2026-10-04T10:01:43+00:00",
+  "board": "waveshare-esp32s3-rlcd-4.2",
+  "release": {
+    "version": "0.4.3",
+    "sha256": "971acab1767bc3f1dd9b12e23d080ec15723e9d581909b4ab68d5bfee6bb6c36",
+    "elf_sha256": "092da309c2a463d982bbd669a4dff4bc502341f432ce8c1fcf6aa132a56b2dcb",
+    "size": 1183744,
+    "board": "waveshare-esp32s3-rlcd-4.2"
+  },
+  "installed_via": "Authenticated HTTPS OTA, RSA-3072 signed image, inactive app slot",
+  "firmware_acceptance": "At least 90 seconds, healthy monitoring tasks and cloud acknowledgement of a dated measurement from the current boot",
+  "backups": [
+    {
+      "kind": "full_flash",
+      "size_bytes": 16777216,
+      "sha256": "0ce3f83aa0160513026b06d577f046f93669091f38949ff6afbaa44e005d86bd",
+      "private": true
+    },
+    {
+      "kind": "database_before_migration_0007",
+      "size_bytes": 130973,
+      "sha256": "d9aa8fe54a2a4da65f5ff6adefca7d92084f23392730725b4cba2815f5a78231",
+      "private": true
+    }
+  ],
+  "preserved": [
+    "Wi-Fi credentials",
+    "device token",
+    "partition layout",
+    "sensor assignments including two sensors added by the owner during this work",
+    "measurement journal",
+    "temperature history and retention policy"
+  ],
+  "physical_tests": {
+    "watchdog": {
+      "passed": true,
+      "started_at": "2026-10-04T09:33:03+00:00",
+      "finished_at": "2026-10-04T09:34:09+00:00",
+      "elapsed_seconds": 66.9,
+      "final": {
+        "firmware_version": "0.4.0",
+        "reset_reason": 6,
+        "uptime_ms": 20266,
+        "backend_status": 1,
+        "data_loss_count": 0,
+        "queue_depth": 0,
+        "ota_status": "idle",
+        "ota_detail": ""
+      },
+      "fault": "USB TEST WATCHDOG suspended the uploader; reset_reason 6 confirms task-watchdog restart"
+    },
+    "wifi": {
+      "passed": true,
+      "started_at": "2026-10-04T09:40:35+00:00",
+      "finished_at": "2026-10-04T09:42:08+00:00",
+      "elapsed_seconds": 93.2,
+      "final": {
+        "firmware_version": "0.4.1",
+        "reset_reason": 11,
+        "uptime_ms": 274643,
+        "backend_status": 1,
+        "data_loss_count": 0,
+        "queue_depth": 0,
+        "ota_status": "idle",
+        "ota_detail": ""
+      },
+      "fault": "USB TEST WIFI 90 disconnected station for 90 seconds; same boot and readings continued"
+    },
+    "rollback": {
+      "passed": true,
+      "started_at": "2026-10-04T09:43:01+00:00",
+      "finished_at": "2026-10-04T09:45:38+00:00",
+      "elapsed_seconds": 156.7,
+      "final": {
+        "firmware_version": "0.4.1",
+        "reset_reason": 3,
+        "uptime_ms": 20024,
+        "backend_status": 1,
+        "data_loss_count": 0,
+        "queue_depth": 0,
+        "ota_status": "failed",
+        "ota_detail": "rolled_back"
+      },
+      "fault": "USB RESTART while signed 0.4.2 candidate was pending returned to healthy 0.4.1 with rolled_back status"
+    },
+    "successful_ota_0_4_2": {
+      "passed": true,
+      "started_at": "2026-10-04T09:46:42+00:00",
+      "finished_at": "2026-10-04T09:49:41+00:00",
+      "elapsed_seconds": 178.9,
+      "final": {
+        "firmware_version": "0.4.2",
+        "reset_reason": 3,
+        "uptime_ms": 92442,
+        "backend_status": 1,
+        "data_loss_count": 0,
+        "queue_depth": 3,
+        "ota_status": "confirmed",
+        "ota_detail": ""
+      }
+    },
+    "final_ota_0_4_3": {
+      "passed": true,
+      "started_at": "2026-10-04T09:57:05+00:00",
+      "finished_at": "2026-10-04T10:00:00+00:00",
+      "elapsed_seconds": 175.1,
+      "final": {
+        "firmware_version": "0.4.3",
+        "reset_reason": 3,
+        "uptime_ms": 92002,
+        "backend_status": 1,
+        "data_loss_count": 0,
+        "queue_depth": 0,
+        "ota_status": "confirmed",
+        "ota_detail": ""
+      }
+    },
+    "external_power_cold_start": {
+      "passed": true,
+      "checked_at": "2026-10-04T10:05:10+00:00",
+      "reset_reason": 1,
+      "boot_changed": true,
+      "fresh_current_boot_sensor_count": 4,
+      "evidence": "unattended-start-20261004.json"
+    }
+  },
+  "cloud_acceptance": {
+    "checks": {
+      "firmware_0_4_3": true,
+      "health_recent": true,
+      "clock_known": true,
+      "hardware_healthy": true,
+      "queue_empty": true,
+      "no_record_loss": true,
+      "ota_confirmed": true,
+      "all_configured_current_boot_readings": true,
+      "all_configured_fresh_family_readings": true,
+      "operations_cron_recent": true,
+      "no_active_alerts": true
+    },
+    "sensor_count": 4,
+    "oldest_sensor_measurement_age_seconds": 121,
+    "health_age_seconds": 58,
+    "queue_depth": 0,
+    "data_loss_count": 0,
+    "quarantined_records": 0,
+    "active_alert_count": 0,
+    "alerts_delivery": "Owner dashboard only"
+  },
+  "automated_validation": {
+    "backend_full_suite": {
+      "passed": 67,
+      "failed": 0
+    },
+    "backend_focused_after_additional_sensor_replacement_case": {
+      "passed": 6,
+      "failed": 0,
+      "new_cases_beyond_full_suite": 1
+    },
+    "browser": {
+      "passed": 10,
+      "failed": 0
+    },
+    "python_tools": {
+      "passed": 18,
+      "failed": 0
+    },
+    "typescript_svelte": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "firmware_host": "Core, journal power-cut simulation, storage selection, clock/RTC, discovery, setup and Finnish display suites passed; physical flash/power timing is not simulated",
+    "wire_and_ack": "Actual C serialization checked against shared schemas; bounded ACK parser suite passed",
+    "signed_release": "Production signing key verified by prepare-firmware-release.py; modified 0.4.2 image rejected by espsecure signature verification",
+    "firmware_build": "Pinned ESP-IDF v5.5.2 signed 0.4.3 build passed; 62% app slot remains free",
+    "openapi": "YAML parsed; all 34 internal references resolve"
+  },
+  "deployment_versions": {
+    "gateway": "09cfd24f-e69a-4bc8-b32f-7cb050432942",
+    "dashboard": "55f450c2-42a7-4606-bf58-6d26a7893e59",
+    "family": "5d5144fb-7c9f-43e8-81d7-f3b9276dab17"
+  },
+  "not_yet_verified": [
+    "48–72 hours of continuous operation at the final location",
+    "The planned 1–3 month unattended field run"
+  ],
+  "unattended_test": {
+    "status": "started",
+    "estimated_start_local": "2026-10-04T13:03:18.512000+03:00",
+    "evidence": "unattended-start-20261004.json"
+  }
+}

@@ -1,0 +1,525 @@
+openapi: 3.1.0
+info:
+  title: Cabin Monitor machine API
+  version: 1.0.0
+  description: Partial acceptance per record. HTTPS only. No human Access challenge on this Worker.
+paths:
+  /v1/enroll:
+    post:
+      operationId: redeemEnrollment
+      description: Persist independently generated device_token and redemption_id before calling. Repeating the identical proof recovers an acknowledged or lost response. Claim and credential installation are atomic. Never send Cloudflare credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Enrollment' }
+      responses:
+        '200':
+          description: Device proof is bound to this gateway; the response contains no bearer credential.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema_version, gateway_id, configuration]
+                properties:
+                  schema_version: { const: 1 }
+                  gateway_id: { type: string }
+                  configuration: { $ref: '#/components/schemas/Configuration' }
+        '400':
+          {
+            description: Invalid JSON/schema or reused enrollment secret as device token,
+          }
+        '401':
+          {
+            description: Enrollment unavailable,
+            including expired,
+            revoked,
+            invalid or already claimed by different proof,
+          }
+        '413': { description: Body exceeds 1024 bytes }
+        '415': { description: application/json required }
+        '429':
+          {
+            description: At most 10 attempts per minute per anonymous IP-hash slot; Retry-After in seconds,
+          }
+        '503':
+          {
+            description: Storage/quota unavailable; retain saved proof and retry with backoff,
+          }
+  /v1/config:
+    get:
+      operationId: getConfiguration
+      security: [{ GatewayToken: [] }]
+      parameters:
+        - in: query
+          name: version
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200':
+          description: Authoritative full configuration. Atomically cache only a newer validated version for this gateway/site.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Configuration' }
+        '304':
+          {
+            description: No body; continue using cached configuration. X-Config-Version identifies accepted version.,
+          }
+        '400': { description: Invalid version parameter }
+        '401': { description: Missing, invalid or revoked gateway token }
+        '503':
+          {
+            description: Invalid server configuration or storage/quota unavailable; keep last valid cached configuration,
+          }
+  /v1/discovery:
+    post:
+      operationId: pollDiscovery
+      security: [{ GatewayToken: [] }]
+      description: Poll for an administrator-requested scan and report its temporary candidates. Idle requests have a null request_id, finished false and an empty candidates list. A repeated request ID never extends the device scan timer. Previews expire after five minutes and create no sensor assignments or observation history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DiscoveryReport' }
+      responses:
+        '200':
+          description: Current configuration version and optional bounded scan command.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema_version, configuration_version, discovery]
+                properties:
+                  schema_version: { const: 1 }
+                  configuration_version:
+                    { type: integer, minimum: 1, maximum: 2147483647 }
+                  discovery:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        additionalProperties: false
+                        required: [request_id, seconds]
+                        properties:
+                          request_id:
+                            { $ref: '#/components/schemas/Identifier' }
+                          seconds: { type: integer, minimum: 1, maximum: 60 }
+        '400': { description: Invalid JSON or discovery report }
+        '401': { description: Missing, invalid or revoked gateway token }
+        '413': { description: Body exceeds 8192 bytes }
+        '415': { description: application/json required }
+        '503': { description: Storage/quota unavailable; retry with backoff }
+  /v1/ingest:
+    post:
+      operationId: ingest
+      security: [{ GatewayToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Envelope' }
+      responses:
+        '200':
+          description: Every record committed or already committed with identical content.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Acknowledgement' }
+        '207':
+          description: Partial acceptance; remove only explicitly acknowledged IDs.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Acknowledgement' }
+        '400': { description: Invalid JSON or envelope }
+        '401': { description: Invalid or revoked individual token }
+        '403': { description: Gateway ID mismatch }
+        '413': { description: Body exceeds 65536 bytes }
+        '415': { description: application/json required }
+        '429':
+          {
+            description: Edge throttling; preserve records and respect Retry-After,
+          }
+        '503':
+          {
+            description: Storage/quota outage; preserve records and retry with backoff,
+          }
+  /v1/health:
+    post:
+      operationId: reportGatewayHealth
+      security: [{ GatewayToken: [] }]
+      description: Independent one-minute heartbeat. Does not freshen sensor measurements. Returns a nullable owner-authorized update manifest for this bridge. Persist each update attempt before downloading.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GatewayHealth' }
+      responses:
+        '200':
+          description: Health stored; update is null or a firmware offer.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema_version, server_time, update]
+                properties:
+                  schema_version: { const: 1 }
+                  server_time: { type: integer }
+                  update:
+                    anyOf:
+                      - { type: 'null' }
+                      - { $ref: '#/components/schemas/FirmwareOffer' }
+        '400': { description: Invalid health report }
+        '401': { description: Invalid or revoked gateway token }
+        '403': { description: Gateway ID mismatch }
+        '413': { description: Body exceeds 4096 bytes }
+        '503': { description: Storage unavailable; retry with bounded backoff }
+  /v1/firmware/{sha256}:
+    get:
+      operationId: downloadAssignedFirmware
+      security: [{ GatewayToken: [] }]
+      description: Only the assigned gateway may download an active unexpired update. Same origin only. Validate signature, hash and image identity before changing the boot slot.
+      parameters:
+        - in: path
+          name: sha256
+          required: true
+          schema: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        '200':
+          description: Signed ESP32-S3 firmware image assigned to this gateway.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { description: Missing, invalid or revoked gateway token }
+        '404': { description: No matching active update or available release }
+        '503':
+          {
+            description: Firmware asset unavailable; retry with bounded backoff,
+          }
+components:
+  securitySchemes:
+    GatewayToken: { type: http, scheme: bearer }
+  schemas:
+    GatewayHealth:
+      {
+        'type': 'object',
+        'properties':
+          {
+            'schema_version': { 'type': 'number', 'const': 1 },
+            'gateway_id':
+              { 'type': 'string', 'pattern': '^[a-zA-Z0-9_-]{1,64}$' },
+            'firmware_version':
+              { 'type': 'string', 'pattern': '^[A-Za-z0-9._-]{1,31}$' },
+            'elf_sha256': { 'type': 'string', 'pattern': '^[a-f0-9]{64}$' },
+            'boot_id': { 'type': 'string', 'pattern': '^[a-f0-9]{32}$' },
+            'uptime_ms':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'queue_depth':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'queue_capacity':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'oldest_queued_at':
+              {
+                'anyOf':
+                  [
+                    {
+                      'type': 'integer',
+                      'minimum': 0,
+                      'maximum': 9007199254740991,
+                    },
+                    { 'type': 'null' },
+                  ],
+              },
+            'reset_reason':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'clock_quality':
+              {
+                'type': 'string',
+                'enum': ['unknown', 'synchronized', 'rtc', 'reconstructed'],
+              },
+            'ble_scanning': { 'type': 'boolean' },
+            'display_ready': { 'type': 'boolean' },
+            'storage_ready': { 'type': 'boolean' },
+            'storage_status':
+              { 'type': 'integer', 'minimum': -5, 'maximum': 1 },
+            'data_loss_count':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'quarantined_records':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'free_internal_heap_bytes':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'minimum_free_internal_heap_bytes':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'largest_internal_block_bytes':
+              { 'type': 'integer', 'minimum': 0, 'maximum': 9007199254740991 },
+            'ota_request_id':
+              { 'type': 'string', 'pattern': '^(?:[a-f0-9]{32})?$' },
+            'ota_status':
+              {
+                'type': 'string',
+                'enum':
+                  ['idle', 'downloading', 'booting', 'confirmed', 'failed'],
+              },
+            'ota_detail': { 'type': 'string', 'pattern': '^[a-z0-9_]{0,48}$' },
+          },
+        'required':
+          [
+            'schema_version',
+            'gateway_id',
+            'firmware_version',
+            'elf_sha256',
+            'boot_id',
+            'uptime_ms',
+            'queue_depth',
+            'queue_capacity',
+            'oldest_queued_at',
+            'reset_reason',
+            'clock_quality',
+            'ble_scanning',
+            'display_ready',
+            'storage_ready',
+            'storage_status',
+            'data_loss_count',
+            'quarantined_records',
+            'free_internal_heap_bytes',
+            'minimum_free_internal_heap_bytes',
+            'largest_internal_block_bytes',
+            'ota_request_id',
+            'ota_status',
+            'ota_detail',
+          ],
+        'additionalProperties': false,
+      }
+    FirmwareOffer:
+      {
+        'type': 'object',
+        'additionalProperties': false,
+        'required':
+          ['request_id', 'version', 'sha256', 'elf_sha256', 'size', 'board'],
+        'properties':
+          {
+            'request_id': { 'type': 'string', 'pattern': '^[a-f0-9]{32}$' },
+            'version':
+              { 'type': 'string', 'pattern': '^[A-Za-z0-9._-]{1,31}$' },
+            'sha256': { 'type': 'string', 'pattern': '^[a-f0-9]{64}$' },
+            'elf_sha256': { 'type': 'string', 'pattern': '^[a-f0-9]{64}$' },
+            'size': { 'type': 'integer', 'minimum': 1024, 'maximum': 3145728 },
+            'board': { 'const': 'waveshare-esp32s3-rlcd-4.2' },
+          },
+      }
+    DiscoveryCandidate:
+      type: object
+      additionalProperties: false
+      required:
+        [sensor_id, temperature_c, humidity_pct, rssi_dbm, last_packet_age_ms]
+      properties:
+        sensor_id: { type: string, pattern: '^[A-F0-9]{12}$' }
+        temperature_c: { type: [number, 'null'], minimum: -200, maximum: 200 }
+        humidity_pct: { type: [number, 'null'], minimum: 0, maximum: 100 }
+        rssi_dbm: { type: integer, minimum: -127, maximum: 20 }
+        last_packet_age_ms: { type: integer, minimum: 0, maximum: 300000 }
+    DiscoveryReport:
+      type: object
+      additionalProperties: false
+      required: [schema_version, request_id, finished, candidates]
+      properties:
+        schema_version: { const: 1 }
+        request_id: { type: [string, 'null'], pattern: '^[a-f0-9]{32}$' }
+        finished: { type: boolean }
+        candidates:
+          type: array
+          maxItems: 16
+          items: { $ref: '#/components/schemas/DiscoveryCandidate' }
+      description: Candidate sensor IDs must be distinct. A null request_id requires finished false and no candidates.
+    Enrollment:
+      type: object
+      additionalProperties: false
+      required: [schema_version, enrollment_token, device_token, redemption_id]
+      properties:
+        schema_version: { const: 1 }
+        enrollment_token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        device_token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        redemption_id: { $ref: '#/components/schemas/Identifier' }
+    SensorConfiguration:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          sensor_id,
+          name,
+          display_order,
+          low_temperature_c,
+          high_temperature_c,
+          high_humidity_pct,
+        ]
+      properties:
+        sensor_id: { type: string, pattern: '^[A-F0-9]{12}$' }
+        name:
+          {
+            type: string,
+            minLength: 1,
+            maxLength: 24,
+            pattern: '^[ -~ÄÖÅäöå]+$',
+          }
+        display_order: { type: integer, minimum: 0, maximum: 99 }
+        low_temperature_c:
+          { type: [number, 'null'], minimum: -80, maximum: 100 }
+        high_temperature_c:
+          { type: [number, 'null'], minimum: -80, maximum: 100 }
+        high_humidity_pct: { type: [number, 'null'], minimum: 0, maximum: 100 }
+      description: Null warning thresholds are disabled; a low threshold must be below an enabled high threshold. Names support printable ASCII and ÄÖÅäöå, up to 24 characters.
+    Configuration:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          schema_version,
+          version,
+          gateway_id,
+          site_id,
+          measurement_interval_seconds,
+          upload_interval_seconds,
+          stale_after_seconds,
+          sensors,
+        ]
+      properties:
+        schema_version: { const: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        gateway_id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,64}$' }
+        site_id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,64}$' }
+        measurement_interval_seconds: { enum: [60, 300] }
+        upload_interval_seconds: { enum: [60, 300] }
+        stale_after_seconds: { const: 300 }
+        sensors:
+          type: array
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SensorConfiguration' }
+      description: Sensor IDs are distinct; upload and measurement intervals must match. Default 300 seconds. The cloud owns configuration after enrollment; a device never resets versions.
+    Identifier: { type: string, pattern: '^[a-f0-9]{32}$' }
+    Timestamp:
+      type: [integer, 'null']
+      minimum: 0
+      description: UTC Unix seconds; known times within 90 days of receipt and at most 300 seconds ahead.
+    NullableNumber: { type: [number, 'null'] }
+    Statistic:
+      type: object
+      additionalProperties: false
+      required: [count, sum, min, max]
+      properties:
+        count: { type: integer, minimum: 0, maximum: 100000 }
+        sum: { type: number }
+        min: { $ref: '#/components/schemas/NullableNumber' }
+        max: { $ref: '#/components/schemas/NullableNumber' }
+      description: Zero count requires sum=0 and null min/max. Otherwise ordered non-null bounds must contain sum/count.
+    Latest:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          temperature_c,
+          humidity_pct,
+          pressure_pa,
+          battery_mv,
+          tx_power_dbm,
+          rssi_dbm,
+          sequence,
+        ]
+      properties:
+        temperature_c: { $ref: '#/components/schemas/NullableNumber' }
+        humidity_pct: { $ref: '#/components/schemas/NullableNumber' }
+        pressure_pa: { $ref: '#/components/schemas/NullableNumber' }
+        battery_mv: { $ref: '#/components/schemas/NullableNumber' }
+        tx_power_dbm: { $ref: '#/components/schemas/NullableNumber' }
+        rssi_dbm: { $ref: '#/components/schemas/NullableNumber' }
+        sequence: { type: [integer, 'null'], minimum: 0, maximum: 65534 }
+    Observation:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          record_id,
+          sensor_id,
+          boot_id,
+          clock_quality,
+          window_start,
+          window_end,
+          last_measurement_at,
+          last_packet_at,
+          monotonic_start_ms,
+          monotonic_end_ms,
+          measurement_count,
+          latest,
+          temperature,
+          humidity,
+          quality_flags,
+        ]
+      properties:
+        record_id: { $ref: '#/components/schemas/Identifier' }
+        sensor_id: { type: string, pattern: '^[A-F0-9]{12}$' }
+        boot_id: { $ref: '#/components/schemas/Identifier' }
+        clock_quality: { enum: [synchronized, rtc, reconstructed, unknown] }
+        window_start: { $ref: '#/components/schemas/Timestamp' }
+        window_end: { $ref: '#/components/schemas/Timestamp' }
+        last_measurement_at: { $ref: '#/components/schemas/Timestamp' }
+        last_packet_at: { $ref: '#/components/schemas/Timestamp' }
+        monotonic_start_ms: { type: integer, minimum: 0 }
+        monotonic_end_ms: { type: integer, minimum: 0 }
+        measurement_count: { type: integer, minimum: 0, maximum: 100000 }
+        latest: { $ref: '#/components/schemas/Latest' }
+        temperature: { $ref: '#/components/schemas/Statistic' }
+        humidity: { $ref: '#/components/schemas/Statistic' }
+        quality_flags: { type: integer, minimum: 0, maximum: 65535 }
+      description: Ordered windows <=300s. Unknown clock has null wall times. Empty window cannot carry old values. See protocol.md for cross-field constraints and quality bits.
+    Envelope:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          schema_version,
+          gateway_id,
+          firmware_version,
+          boot_id,
+          uptime_ms,
+          queue_depth,
+          oldest_queued_at,
+          records,
+        ]
+      properties:
+        schema_version: { const: 1 }
+        gateway_id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,64}$' }
+        firmware_version: { type: string, minLength: 1, maxLength: 64 }
+        boot_id: { $ref: '#/components/schemas/Identifier' }
+        uptime_ms: { type: integer, minimum: 0 }
+        queue_depth: { type: integer, minimum: 0, maximum: 1000000 }
+        oldest_queued_at: { $ref: '#/components/schemas/Timestamp' }
+        records:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/Observation' }
+    Acknowledgement:
+      type: object
+      required: [schema_version, acknowledged, rejected, server_time]
+      properties:
+        schema_version: { const: 1 }
+        acknowledged:
+          type: array
+          items: { $ref: '#/components/schemas/Identifier' }
+        server_time: { type: integer }
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [record_id, code, retryable]
+            properties:
+              record_id: { type: [string, 'null'] }
+              code:
+                {
+                  enum:
+                    [
+                      invalid_record,
+                      sensor_not_registered,
+                      record_conflict,
+                      expired_record,
+                      future_record,
+                      storage_unavailable,
+                      quota_exhausted,
+                    ],
+                }
+              retryable: { type: boolean }

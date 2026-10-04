@@ -1,0 +1,108 @@
+{
+  "recorded_at": "2026-10-04T06:44:47.839172+00:00",
+  "status": "deployed_finnish_family_view_history_and_30_day_sessions_verified",
+  "cli_versions": {
+    "cf": "1.0.0-beta.12",
+    "wrangler": "4.136.0"
+  },
+  "workers": ["cabin-dashboard", "cabin-gateway-api", "cabin-family"],
+  "database": {
+    "name": "cabin-monitor",
+    "migrations": [
+      "0001_initial.sql",
+      "0002_provisioning.sql",
+      "0003_discovery.sql",
+      "0004_family_view.sql"
+    ],
+    "trigger_count": 9
+  },
+  "dashboard_access": {
+    "scope": "one Worker, all traffic",
+    "identity_provider": "one-time PIN",
+    "allowed_users": "exact signed-in owner email only",
+    "application_count": 1,
+    "session_hours": 720
+  },
+  "verification": {
+    "dashboard": [
+      {
+        "path": "/",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "path": "/api/current",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "path": "/api/me",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "path": "/assets/index-Q4uUO6ls.js",
+        "status": 302,
+        "access_redirect": true
+      }
+    ],
+    "unauthenticated_gateway_status": 401,
+    "unauthenticated_gateway_body": {
+      "error": "invalid_gateway_token"
+    },
+    "owner_browser_login": "PASS, owner confirmed Dashboard loads after email-code sign-in",
+    "s3_enrollment": {
+      "usb_wifi_configuration": "PASS",
+      "wifi_connected": true,
+      "clock_quality": "synchronized",
+      "credential_redeemed": true,
+      "cloud_contact_verified": true,
+      "interval_seconds": 300,
+      "registered_sensors": 0,
+      "proof": "USB cloud_enrolled=true and D1 redeemed_at/last_contact_at populated; credential and device token omitted"
+    },
+    "discovery_access": [
+      {
+        "service": "dashboard",
+        "path": "/",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "service": "dashboard",
+        "path": "/api/gateways/:id/discovery",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "service": "dashboard",
+        "path": "/assets/index-Bbf2uV5Q.js",
+        "status": 302,
+        "access_redirect": true
+      },
+      {
+        "service": "gateway",
+        "path": "/v1/discovery",
+        "status": 401,
+        "body": {
+          "error": "invalid_gateway_token"
+        }
+      }
+    ],
+    "remote_discovery": {
+      "real_candidates": 2,
+      "scan_completed": true,
+      "request_origin": "Owner-authorized D1 request; device received it over authenticated HTTPS polling",
+      "browser_flow": "Local real Worker/D1 browser test verifies owner click, candidates, selection and save",
+      "physical_owner_browser_selection": "Not yet confirmed",
+      "registered_sensors_at_verification": 0,
+      "scheduled_cleanup": "Gateway Worker */5 * * * *"
+    },
+    "family_test": {
+      "evidence": "family-test.json",
+      "enabled": true,
+      "real_sensors_with_history": 2
+    }
+  },
+  "private_identifiers": "Account IDs, hostnames, owner email, audience and deployment versions are in ignored .local/cloud/; omitted here."
+}

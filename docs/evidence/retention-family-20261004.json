@@ -1,0 +1,124 @@
+{
+  "date": "2026-10-04",
+  "scope": "Multi-sensor family/owner history, square Finnish interface, install button, privacy, stored summaries, bounded retention and owner cleanup",
+  "checks": {
+    "backend_and_calendar_tests": 62,
+    "browser_tests": 9,
+    "tools_tests": 5,
+    "typecheck": "pass",
+    "build": "pass",
+    "format": "pass",
+    "native_phone_installation": "not tested"
+  },
+  "migration_sha256": {
+    "0001_initial.sql": "dd57d1b1d804148d7c57d91b08f0ecd25129de16a0a5c7f25948b14af5c055f3",
+    "0002_provisioning.sql": "ebdf37b2dd653ba19c2be7f842cfa7e2e68940bc32d3842a5a65bca8a7485276",
+    "0003_discovery.sql": "32e2346aa13930ed9276e18025b2c274b3b6e95e57579b355de84f7e683c68cb",
+    "0004_family_view.sql": "673f64d4a68ec020b43b6a41b622cacae29b348885bbcae6f1c08e151f050d2b",
+    "0005_history_rollups.sql": "d20be1fd68c829956b58714437949ea2a40e92d3d1f16cedde2daef8b4223516",
+    "0006_retention.sql": "a45d295c0f56e39763cad0b221af8f00f3ab4fd780b65ea7d8c2efc410681c9d"
+  },
+  "deployments": {
+    "gateway": "127e2dc8-d441-42bd-971a-371c8f7c7744",
+    "dashboard": "59280133-954f-4ba8-9310-a746318b8d82",
+    "family": "2d394b65-4551-4dd4-b61b-ce49b645b9aa"
+  },
+  "backup_rehearsal": {
+    "result": "pass",
+    "counts_unchanged": {
+      "observations": 58,
+      "history_rollups": 10,
+      "latest_readings": 2,
+      "evaluation_work": 58
+    },
+    "summaries_unchanged": true,
+    "integrity": "ok",
+    "foreign_key_errors": 0,
+    "migration_sha256": "a45d295c0f56e39763cad0b221af8f00f3ab4fd780b65ea7d8c2efc410681c9d"
+  },
+  "live": {
+    "first_scheduled_run_utc": "2026-10-04T08:30:34+00:00",
+    "database_bytes": 274432,
+    "raw_rows_at_check": 62,
+    "receipt_rows_at_check": 0,
+    "hourly_rows_at_check": 8,
+    "daily_rows_at_check": 2,
+    "family_enabled": true,
+    "rollup_audit": {
+      "unaggregated_dated_records": 0,
+      "expected_buckets": 10,
+      "stored_buckets": 10,
+      "mismatched_buckets": 0
+    },
+    "browser": {
+      "result": "pass",
+      "sensors": 2,
+      "common_series": 2,
+      "private_site_name_visible": false,
+      "mobile_overflow": false,
+      "install_button": true,
+      "browser_errors": 0
+    },
+    "family_api": {
+      "family_site_generic": true,
+      "sensor_count": 2,
+      "no_hardware_diagnostics": true,
+      "history_checks": [
+        {
+          "range_days": 1,
+          "resolution": "detail",
+          "points": 31
+        },
+        {
+          "range_days": 30,
+          "resolution": "hour",
+          "points": 4
+        },
+        {
+          "range_days": 365,
+          "resolution": "day",
+          "points": 1
+        },
+        {
+          "range_days": 1,
+          "resolution": "detail",
+          "points": 31
+        },
+        {
+          "range_days": 30,
+          "resolution": "hour",
+          "points": 4
+        },
+        {
+          "range_days": 365,
+          "resolution": "day",
+          "points": 1
+        }
+      ],
+      "manifest": "Mökkimittari",
+      "cache_control": "private, no-store"
+    },
+    "auth_boundaries": {
+      "owner_storage": {
+        "status": 302,
+        "access_login_redirect": true
+      },
+      "family_storage": {
+        "status": 404
+      }
+    }
+  },
+  "capacity": {
+    "normal": "capacity-retained-five-sensors.json",
+    "one_minute": "capacity-retained-five-sensors-fast.json",
+    "normal_bytes": 131792896,
+    "one_minute_bytes": 311611392,
+    "planning_limit_bytes": 350000000,
+    "cloud_limit_bytes": 500000000
+  },
+  "limits": [
+    "Capacity/query timings are local SQLite measurements, not Cloudflare billing or sustained remote performance.",
+    "Current data is newer than the default retention horizon; live scheduled run had no old detail to prune. Deletion and rollback are tested locally.",
+    "Remote independent restore, multi-day hardware recovery and notifications remain outside this change."
+  ]
+}

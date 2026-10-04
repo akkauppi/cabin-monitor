@@ -1,0 +1,65 @@
+# Current status
+
+Updated **4 October 2026**. This page describes the current implementation and latest verified deployment. Dated JSON under `docs/evidence/` preserves earlier results; older artifacts are historical, not the current release.
+
+## Running installation
+
+| Item                     | Verified state                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Bridge                   | Waveshare ESP32-S3-RLCD-4.2, ESP32-S3, 16 MiB flash, 8 MiB PSRAM                                            |
+| Firmware                 | **0.4.3**, authenticated signed OTA, confirmed by device and cloud                                          |
+| Sensors                  | Four configured and reporting; five per site is the tested limit                                            |
+| Cloud                    | Gateway, owner dashboard and family Workers; D1 migrations **0001–0007** applied                            |
+| Power/test               | External supply, unattended for a planned 1–3 months                                                        |
+| Test start               | Approximately **13:03 Europe/Helsinki, 4 October 2026**                                                     |
+| Cold start               | Battery removed for power cycle; cloud reported a new boot and `ESP_RST_POWERON`                            |
+| Last acceptance snapshot | 13:05: all four readings from the new boot, oldest 12 seconds; queue/loss/quarantine zero; no active alerts |
+
+The owner reported WLAN and cloud OK. [Power-cycle evidence](docs/evidence/unattended-start-20261004.json) confirms the cloud side. Whether the battery was reinstalled afterward was not specified. This is a dated acceptance snapshot, not a claim that the device is currently online whenever this document is read.
+
+The initial 48–72-hour soak reaches its milestones around 13:03 on **6–7 October**. It remains in progress until the elapsed period and health/history records have been reviewed. Use [unattended operation](docs/unattended-test.md) for the checks. Avoid introducing unrelated deployment changes during the baseline test.
+
+## Implemented behavior
+
+- Continuous registered RAWv2 reception, five-minute persistence/upload by default, optional one-minute profile, and ten-second Finnish display updates. KEY cycles readable sensor and overview pages.
+- USB provisioning, temporary Wi-Fi QR setup, recoverable cloud enrollment and cached configuration. Owner discovery/naming works from a phone without typing tag IDs.
+- A 22,716-record flash journal with immutable retries, newest measurements ahead of backlog, persistent acknowledgements, quarantine and visible loss counters. Nominal five-sensor capacity is about 15.8 days at five-minute intervals.
+- Clock provenance keeps undated windows out of current readings and dated charts. Clock changes close partial windows; startup/recovery sends fresh data promptly.
+- Finnish owner/family dashboards, multi-sensor history, stored min/max and weighted means, configurable public read-only link, install shortcut and compact square UI. Owner Access sessions are configured to 720 hours.
+- Detail retention of 30 days (seven at one minute), at least five years of hourly and ten years of local-day summaries. Owner cleanup preserves summaries/current readings and replay protection.
+- Independent one-minute health reports, dashboard-only outage/recovery history, configurable 15-minute bridge and 20-minute sensor defaults, and five-minute scheduled checks for this installation.
+- A 45-second task watchdog and authenticated RSA-3072-signed OTA with one attempt per request, inactive-slot writes, startup validation and rollback. Hardware Secure Boot/eFuse anti-rollback remain disabled.
+
+With one bridge's 30-day health history, the five-sensor local capacity model is **139.2 MB** at the normal profile or **319.0 MB** at one minute. Both fit the 350 MB planning ceiling inside the reviewed 500 MB Free database limit. Storage modeling does not establish remote CPU or daily read/write headroom. [Capacity evidence](docs/evidence/capacity-operations.json) and [platform constraints](docs/assumptions.md).
+
+The owner and family charts were corrected at **13:46 Europe/Helsinki on 4 October**: five-minute bucket rounding had created apparent gaps despite continuous collection. Detailed charts now check the contributing collection windows for each metric. Live verification removed one false gap per sensor from the saved audit interval while preserving all stored aggregate values and actual collection breaks. The bridge and database schema were unchanged. [Chart correction evidence](docs/evidence/chart-continuity-20261004.json).
+
+## Verification completed
+
+| Check                      | Result and scope                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web/backend                | 69 tests passed in the full run after the chart correction                                                                                                |
+| Browser                    | Four focused comparison/family cases and the live family mobile chart passed after the correction; the preceding full ten-case run also passed            |
+| TypeScript/Svelte          | Zero errors or warnings; application build passed                                                                                                         |
+| Python tools               | 18 tests passed: five setup/backup and 13 USB client tests                                                                                                |
+| Firmware host              | Parser, clock/RTC model, journal power-cut model, actor selection, discovery, setup QR/socket and Finnish views passed; wire/schema and ACK suites passed |
+| Firmware target            | Signed 0.4.3 built with pinned ESP-IDF v5.5.2; image fits with 62% app-slot space free                                                                    |
+| Watchdog on device         | Suspended uploader caused task-watchdog reset; cloud recovery in 66.9 seconds                                                                             |
+| Wi-Fi on device            | 90-second interruption recovered in 93.2 seconds, same boot, measurements continued                                                                       |
+| OTA on device              | Pending candidate restarted and rolled back; a new request succeeded; final 0.4.3 confirmed after a dated current-boot upload                             |
+| External-supply cold start | Passed with battery disconnected; all four current-boot readings verified in cloud                                                                        |
+| Backup rehearsal           | Private database snapshots restored locally with integrity/content checks; full-flash backup retained privately                                           |
+
+See [release evidence](docs/evidence/unattended-20261004.json) and the [validation ledger](docs/validation.md). Compiled code, simulations and browser screenshots do not substitute for physical or elapsed-time evidence.
+
+## Remaining work and known limits
+
+- Finish the initial soak and planned field run; measure long-term memory, resets, radio coverage, queue recovery and cloud usage.
+- Physically retest the corrected Android HTTP setup portal. QR, association/DHCP and timeout were observed; the owner used USB before the browser fix was retested.
+- Measure RTC drift/backup, battery voltage calibration/endurance/charging behavior, prolonged outages and power cuts at actual flash-write boundaries. One successful cold start does not cover every power failure.
+- Rehearse restore to a separate remote D1 database and arrange independent backups. Local restore tests and existing private snapshots are not scheduled off-account backups.
+- Temperature/humidity cloud-rule evaluation, email/Telegram/push delivery, floor-plan editing, history export and archived-sensor browsing are not implemented. The legacy `evaluation_work` table has no temperature-rule consumer; health alerts are implemented separately.
+- Headless collector firmware and remote-collector readings on the RLCD remain future work. Do not raise the five-sensor limit without renewed capacity and device validation.
+- Public release still requires resolving the license copyright placeholder and a private vulnerability-reporting contact. GitHub CI has not been executed remotely; the deployment workflow remains a disabled scaffold requiring OTA artifact staging and family deployment support.
+
+Local builds and documentation can be changed independently of the running installation. Private deployment configuration, signing keys, raw evidence and backups remain in ignored `.local/`; their absence in a clone is intentional.

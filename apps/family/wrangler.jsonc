@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "cabin-family",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-07-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../dashboard/dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application",
+  },
+  "vars": {
+    "SITE_ID": "REPLACE_WITH_SITE_ID",
+    "FAMILY_HOSTNAME": "REPLACE_WITH_FAMILY_HOSTNAME",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cabin-monitor",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "../../migrations",
+    },
+  ],
+}

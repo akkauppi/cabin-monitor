@@ -1,0 +1,12 @@
+Waveshare ESP32-S3-RLCD-4.2
+https://github.com/waveshareteam/ESP32-S3-RLCD-4.2
+Source commit: eb1f63427d735a22b9c30e22fa63ebddae1834d3
+Source path: 02_Example/ESP-IDF/11_U8G2_Test/components/port_bsp/display_bsp.cpp
+
+The ST7305 command sequence and landscape addressing in board.c derive
+from this Apache-2.0-licensed vendor example. Original upstream file has
+no file-specific copyright notice; the repository license is preserved in
+firmware/licenses/Waveshare-Apache-2.0.txt. board.c is a modified C port,
+with synchronous SPI, explicit error returns, bounded framebuffer,
+original bitmap font with Finnish letters and scaled readings, ADC readout and speaker-amplifier disable.
+No vendor fonts, LVGL, U8g2, SensorLib or voice firmware are bundled.

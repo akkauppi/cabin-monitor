@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-10-04T10:05:10+00:00",
+  "status": "unattended_test_started",
+  "user_report": {
+    "power": "External power supply; device now unattended",
+    "battery": "Removed for the power-cycle test; subsequent battery installation not specified",
+    "screen": "WLAN and cloud OK"
+  },
+  "cloud_confirmation": {
+    "firmware_version": "0.4.3",
+    "boot_changed_since_usb_acceptance": true,
+    "reset_reason": 1,
+    "reset_reason_name": "ESP_RST_POWERON",
+    "estimated_boot_at": "2026-10-04T10:03:18.512000+00:00",
+    "estimated_boot_local": "2026-10-04T13:03:18.512000+03:00",
+    "boot_time_method": "Health receipt timestamp minus reported uptime; approximate because it includes request transit time",
+    "health_age_seconds": 10,
+    "uptime_ms": 101488,
+    "sensor_count": 4,
+    "all_readings_from_current_boot": true,
+    "oldest_measurement_age_seconds": 12,
+    "family_view_fresh": true,
+    "queue_depth": 0,
+    "data_loss_count": 0,
+    "quarantined_records": 0,
+    "active_alert_count": 0,
+    "hardware_healthy": true,
+    "free_internal_heap_bytes": 36039,
+    "minimum_free_internal_heap_bytes": 27763,
+    "all_acceptance_checks_passed": true
+  },
+  "power_cycle_result": "Passed: one battery-disconnected cold start on the external power supply, followed by fresh cloud measurements",
+  "soak": {
+    "status": "in_progress",
+    "estimated_start_local": "2026-10-04T13:03:18.512000+03:00",
+    "48_hours_local": "2026-10-06T13:03:18.512000+03:00",
+    "72_hours_local": "2026-10-07T13:03:18.512000+03:00",
+    "alerts_delivery": "Owner dashboard only",
+    "planned_field_duration": "1–3 months"
+  },
+  "remaining_validation": [
+    "48–72 hour continuous-operation soak",
+    "1–3 month unattended field run"
+  ]
+}

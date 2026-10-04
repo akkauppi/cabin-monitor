@@ -1,0 +1,185 @@
+{
+  "recorded_at": "2026-10-04T06:44:47.839172+00:00",
+  "status": "deployed_live_family_history_and_physical_display_verified",
+  "family_view": {
+    "enabled_for_this_installation": true,
+    "default_for_new_installations": false,
+    "owner_can_disable": true,
+    "anonymous_current_and_history": "PASS, two real sensors with nonempty history",
+    "anonymous_owner_dashboard": "Access redirect",
+    "family_configuration": "404",
+    "family_mutations": "405",
+    "device_authentication": "401 without token",
+    "cache": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  "access_sessions": {
+    "application_hours": 720,
+    "owner_policy_hours": 720,
+    "existing_owner_and_scope_preserved": true,
+    "applies_to_new_sessions": true,
+    "source": "https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/"
+  },
+  "history": {
+    "ranges_hours": [1, 6, 24, 168, 720],
+    "request_limit_days": 31,
+    "maximum_points": 746,
+    "bucket_seconds": [300, 1800, 3600],
+    "means": "sample-weighted sums/counts",
+    "extrema": "retained in response and chart",
+    "missing_data": "gaps; no interpolation",
+    "unknown_time": "not plotted"
+  },
+  "finnish": {
+    "browser_and_setup_portal": true,
+    "device_labels": true,
+    "decimal_comma": true,
+    "sensor_names": "Printable ASCII and ÄÖÅäöå, 1–24 characters / at most 48 UTF-8 bytes"
+  },
+  "display": {
+    "primary_digit_height_pixels": 70,
+    "short_KEY": "Each sensor in focus, temperature overview, humidity overview, device status",
+    "hold_KEY_seconds": 5,
+    "owner_confirmation": "Yes, much easier to read; KEY works",
+    "host_layouts": "PASS, all 0–5 sensor layouts, stale/missing values and glyph/bounds checks"
+  },
+  "tests": {
+    "backend": 52,
+    "browser": 5,
+    "usb_client": 13,
+    "setup_backup_tools": 5,
+    "typescript_svelte": "0 errors and 0 warnings",
+    "web_build": "PASS",
+    "firmware_config_persistence": "PASS, including Finnish-name NVS round trip",
+    "font_layout_sanitizers": "PASS",
+    "esp32s3_build": "PASS",
+    "format": "PASS"
+  },
+  "physical": {
+    "boot_count": 1,
+    "registered_sensors": 2,
+    "heard_sensors": 2,
+    "wifi_connected": true,
+    "cloud_enrolled": true,
+    "clock_quality": "synchronized",
+    "backend_status": 1,
+    "data_loss_count": 0,
+    "display_stack_free_bytes": 4176,
+    "upload_stack_free_bytes": 16232,
+    "free_internal_heap_bytes": 37791
+  },
+  "application": {
+    "bytes": 1157616,
+    "sha256": "599ec5f9c9517835fca9a7f9cda7b39ace4f7595ea283e70d7e10d8e473182d7"
+  },
+  "live_checks": [
+    {
+      "service": "owner",
+      "path": "/",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "owner",
+      "path": "/api/history",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "owner",
+      "path": "/api/family",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "family",
+      "path": "/",
+      "status": 200,
+      "finnish_html": true
+    },
+    {
+      "service": "family",
+      "path": "/api/current",
+      "status": 200,
+      "sensors": 2,
+      "no_hardware_identifiers": true
+    },
+    {
+      "service": "family",
+      "path": "/api/history",
+      "status": 200,
+      "point_count": 8,
+      "bucket_seconds": 300
+    },
+    {
+      "service": "family",
+      "path": "/api/history",
+      "status": 200,
+      "point_count": 8,
+      "bucket_seconds": 300
+    },
+    {
+      "service": "family",
+      "path": "/api/family",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "service": "family",
+      "path": "/api/gateways/:id/configuration",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "service": "family",
+      "path": "/api/gateways/:id/discovery",
+      "method": "POST",
+      "status": 405
+    },
+    {
+      "service": "family",
+      "path": "/v1/ingest",
+      "method": "POST",
+      "status": 405
+    },
+    {
+      "service": "gateway",
+      "path": "/v1/config",
+      "status": 401
+    }
+  ],
+  "source_sha256": {
+    "packages/backend/history.ts": "15bfadeeebcecdb37364c3fcfa7489e8efdf18fa379c761de5562d7f17a2bc65",
+    "packages/backend/family.ts": "0670e84ae86f77398fd07da15adc0672f326cd8d65b2b35f19fdbac45ea0823b",
+    "apps/family/worker/index.ts": "c63705d4156fe94ffaf18a2f84e58b8da1faab078fc9d90e97dd7effaf1b3608",
+    "apps/dashboard/worker/index.ts": "e64ffc62c5db0554a8c10f70798714e31424f63a3cb271bd5e2e4b2d3cd60e72",
+    "apps/dashboard/src/App.svelte": "d6d2f982145676a48bd7a9fac34d97e536ba70fa57a2c58e7bfcd988638df773",
+    "apps/dashboard/src/History.svelte": "6f5fa3a89917fd975521e8d3355fb9866351ea32b36f5fe768bc3741051c4327",
+    "apps/dashboard/src/FamilySettings.svelte": "7f81cf8a1089f007f7dffcb505a4d64f9ccb849a55971c8777d9d50d115dd467",
+    "packages/contracts/index.ts": "3e86be61552f1ac53819e01a534ba7cdf5fc510e3573a6e6d884fbba32683968",
+    "migrations/0004_family_view.sql": "673f64d4a68ec020b43b6a41b622cacae29b348885bbcae6f1c08e151f050d2b",
+    "firmware/main/views.c": "e7d41caf579210bd8572defa1c3c8b2bf69069b4e08c73364b8be3e4c26cb24f",
+    "firmware/main/main.c": "0edaca9158d1bb42a49bd2ac1f28c5f53ab8454fc034b5dd99531ceb48cb68f2",
+    "firmware/main/config.c": "54393195d8c35665efa48033a77043c2b02386584c890ea23ee3d16d2a23e4bf",
+    "firmware/components/cabin_board/text.c": "1ec653a1bfc81b2e20cf3abb8964ef1fbdba87af4a4f3b2f34511176d38ac1e0",
+    "tools/s3-bench.py": "3252bb51fe2f37b3bc9abf82c5bae10c09a7d0b31b598ef718931e5342fa35ce"
+  },
+  "private_log_sha256": {
+    ".local/family-backend-tests.log": "15c0c2d6dcf96b39f500aa48326c52301cc9bf6ddc33a9cc1b64e4a313afc4fc",
+    ".local/family-browser-tests-final.log": "dd98559ea1335c1eed087a6aad482936f4caabd73007391a716f22e53b32c5a5",
+    ".local/family-typecheck-final.log": "7d709e6103b27223b3212c7289dbcf4af01cb92caca7bd2eb26bb245a94ce43b",
+    ".local/family-build-final.log": "b2456ebccc53d171fdf4de636b1345457e354ad6fa845643688021c5b8108456",
+    ".local/family-config-test.log": "8b1107eaa06dea84bc934d5e77d5e7026b500e676631c1b001c412be3c1bf911",
+    ".local/family-views-test.log": "de5e409ac8718bef585e361614eb62591522413e01097cb61b292f63f007726b",
+    ".local/family-usb-tests.log": "4e6aa0cbcca452bbbe352c0cc6ed4a030b3dde20535b272c3abc3efcf0ae30b0",
+    ".local/family-tools-tests.log": "373cd2254c8d6979166dae5f837c4a955666ebe577e305ad801a6d428151ce5a",
+    ".local/s3-family-build.log": "79b9947f24669c8bd9e7644ce0cc801dc6e9bce1e49ecb00071081be4775a1ce",
+    ".local/s3-family-flash.log": "cbef9a5f56684d2a194e45ad7681d9373cc844b20836f7e7f981b47b351cd0b5"
+  },
+  "limits": [
+    "Short family test, not multi-day soak or battery/power-cut acceptance",
+    "No CSV export, archived-sensor browser or historical retention/rollup job",
+    "A disabled shared link cannot retract values already viewed or copied"
+  ],
+  "private_identifiers": "Device IDs, tag IDs, credentials, account IDs and raw logs remain under ignored .local/"
+}

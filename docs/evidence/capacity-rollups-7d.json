@@ -1,0 +1,55 @@
+{
+  "environment": "local Python sqlite3, not remote D1",
+  "sqlite_version": "3.45.1",
+  "seed": 42,
+  "schema_migrations": {
+    "0001_initial.sql": "dd57d1b1d804148d7c57d91b08f0ecd25129de16a0a5c7f25948b14af5c055f3",
+    "0002_provisioning.sql": "ebdf37b2dd653ba19c2be7f842cfa7e2e68940bc32d3842a5a65bca8a7485276",
+    "0003_discovery.sql": "32e2346aa13930ed9276e18025b2c274b3b6e95e57579b355de84f7e683c68cb",
+    "0004_family_view.sql": "673f64d4a68ec020b43b6a41b622cacae29b348885bbcae6f1c08e151f050d2b",
+    "0005_history_rollups.sql": "d20be1fd68c829956b58714437949ea2a40e92d3d1f16cedde2daef8b4223516"
+  },
+  "days_loaded": 7,
+  "sensor_count": 4,
+  "interval_seconds": 300,
+  "history_rows": 8064,
+  "evaluation_rows": 8064,
+  "size_bytes": 10420224,
+  "baseline_bytes": 151552,
+  "bytes_per_observation_including_indexes_and_pending_work": 1273.4,
+  "raw_retention_days": 30,
+  "projected_raw_retention_bytes": 44160146,
+  "projected_90_day_bytes": 132177335,
+  "free_database_planning_limit_bytes": 500000000,
+  "target_headroom_fraction": 0.3,
+  "fits_raw_retention_with_headroom": true,
+  "fits_90_days_with_headroom": true,
+  "planned_hourly_retention_years": 5,
+  "planned_daily_retention_years": 10,
+  "hourly_rows": 672,
+  "daily_rows": 32,
+  "aggregate_storage_bytes": 102400,
+  "elapsed_seconds": 0.758,
+  "query_plans": {
+    "sensor_history": [
+      "SEARCH observations USING INDEX observations_sensor_time (sensor_id=? AND observed_at>? AND observed_at<?)"
+    ],
+    "current_state": [
+      "SEARCH s USING INDEX sensors_site (site_id=?)",
+      "SEARCH l USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "pending_work": [
+      "SEARCH evaluation_work USING COVERING INDEX evaluation_pending (state=?)"
+    ]
+  },
+  "remote_rows_read": null,
+  "remote_rows_written": null,
+  "remote_worker_cpu_ms": null,
+  "limitations": [
+    "Linear projection from loaded data, including unprocessed evaluation work",
+    "Includes summaries for the loaded period only, not a five-/ten-year aggregate horizon; floor-plan assets remain additional",
+    "SQLite page allocation differs from Cloudflare storage accounting",
+    "This preview has no retention job; data and pending work continue growing"
+  ]
+}

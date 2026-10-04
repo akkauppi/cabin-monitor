@@ -1,0 +1,90 @@
+{
+  "recorded_at": "2026-10-03T20:09:28.778173+00:00",
+  "status": "deployed_and_physical_cloud_requested_scan_verified",
+  "owner_flow": "Phone or computer: Configure bridge > Find nearby tags > Add this tag > enter name > Save configuration; no USB or typed tag IDs",
+  "bounds": {
+    "scan_seconds": 60,
+    "candidate_limit": 16,
+    "preview_lifetime_seconds": 300,
+    "registered_site_limit": 5,
+    "idle_device_poll_seconds": 30,
+    "active_device_poll_seconds": 5,
+    "active_browser_poll_seconds": 2
+  },
+  "validation": {
+    "backend": "PASS, 49 tests; authorization, site isolation, bounds, expiry, stale request IDs and no assignment/history side effects",
+    "browser": "PASS, 4 tests; real local Workers/D1 including 390px discovery, selection, naming and save without manual IDs",
+    "typescript_svelte": "PASS, zero errors or warnings",
+    "production_build": "PASS",
+    "firmware_form_config_and_command_parser": "PASS, ASan/UBSan and warnings-as-errors",
+    "esp32s3_build": "PASS, pinned ESP-IDF v5.5.2",
+    "setup_backup_tools": "PASS, 5 tests",
+    "flash": "Application region only; esptool hash verified"
+  },
+  "physical_scan": {
+    "trigger": "Owner-authorized cloud request; S3 authenticated HTTPS control poll",
+    "finished": true,
+    "candidate_count": 2,
+    "temperatures_c": [22.94, 11.61],
+    "usb_commands": ["STATUS", "READINGS"],
+    "wifi_connected": true,
+    "clock_quality": "synchronized",
+    "cloud_enrolled": true,
+    "registered_sensors": 0,
+    "limit": "Short bench run with USB still supplying power and reading diagnostics; no unplugged/power-recovery acceptance. No USB scan command was issued. Production browser selection still awaits owner confirmation."
+  },
+  "anonymous_access_checks": [
+    {
+      "service": "dashboard",
+      "path": "/",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "dashboard",
+      "path": "/api/gateways/:id/discovery",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "dashboard",
+      "path": "/assets/index-Bbf2uV5Q.js",
+      "status": 302,
+      "access_redirect": true
+    },
+    {
+      "service": "gateway",
+      "path": "/v1/discovery",
+      "status": 401,
+      "body": {
+        "error": "invalid_gateway_token"
+      }
+    }
+  ],
+  "application": {
+    "bytes": 1156160,
+    "sha256": "6badfadcf8fcf476831179603a0840e8caf298153068f37466fc5caf5c6677b1"
+  },
+  "source_sha256": {
+    "packages/backend/discovery.ts": "c16e3529ad74ad5865d7cb497ce014b486a0696f5a646e0cb7e6ba881730bd7e",
+    "packages/contracts/discovery.ts": "19182ffa81660fcf72df02f505a0ebeafc51389b3987561cbbc3b75a24c46557",
+    "migrations/0003_discovery.sql": "32e2346aa13930ed9276e18025b2c274b3b6e95e57579b355de84f7e683c68cb",
+    "apps/gateway-api/src/index.ts": "85f55456a2ff5af8f77d449ddb03cd2d0cc227f03471d34bffad297d8ddf4041",
+    "apps/dashboard/worker/index.ts": "b16e9368ac990eb967485275491c37d57e8406d9de5a754276fdbd818c681b5e",
+    "apps/dashboard/src/NearbyTags.svelte": "69bb85118ab6b6d679a733177838afdea055ead7fd8aec9da5751eb30793c7a1",
+    "apps/dashboard/src/GatewayConfiguration.svelte": "cf13f39e70d2e27572e4ba1a56fdae4c67be9db3a919b83f28ebc4129cb39c6c",
+    "firmware/main/main.c": "4763a2ba0884bf618b77f53eff00cd6f6ebd5b67047d69c7d207b5fdec3248db",
+    "firmware/main/cloud_discovery.c": "1bbf01dc283183084640d9999cadb787a3537222ca4ae60e58f071ccc2040a49"
+  },
+  "private_log_sha256": {
+    ".local/discovery-backend-tests-host.log": "7af6b17d72cb8f5ffa17d308eb7df17031f66919d75cfae2ac4ecf30c7a59765",
+    ".local/discovery-browser-tests-final.log": "43620ee47e8a54d00b93bdef31fb2e827a820e56aba38be0590fdba6231fedec",
+    ".local/discovery-typecheck-final.log": "7d709e6103b27223b3212c7289dbcf4af01cb92caca7bd2eb26bb245a94ce43b",
+    ".local/discovery-build-final.log": "9eb711a2b2334af3e9c0799325818fe242f9bf55d8b825a874321b459b0d9232",
+    ".local/discovery-firmware-tests.log": "8b1107eaa06dea84bc934d5e77d5e7026b500e676631c1b001c412be3c1bf911",
+    ".local/discovery-tools-tests.log": "31fa9bb1d29a19dd435f093487fb754b7fc010c45ddfc96b8e13f84f9e57f48f",
+    ".local/s3-discovery-build.log": "f237cc66d5a10fba5850fd8a0f00d807817042439ffa96386e847fc5e82eba39",
+    ".local/s3-discovery-flash.log": "a285c0831aa8e05582575cb1b3f9836990818d20d0788022e3ecb107e89f68cc"
+  },
+  "privacy": "Device identifiers, tag IDs, gateway tokens, owner identity and account/deployment identifiers remain in ignored private local files."
+}

@@ -1,0 +1,252 @@
+{
+  "recorded_at": "2026-10-04T06:44:47.839172+00:00",
+  "status": "finnish_large_display_KEY_and_cloud_readings_verified",
+  "chip": {
+    "model": "ESP32-S3",
+    "revision": "v0.2",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608,
+    "secure_boot": false,
+    "flash_encryption": false
+  },
+  "original_flash_backup": {
+    "bytes": 16777216,
+    "sha256_verified": true,
+    "private_local_only": true
+  },
+  "initial_image": {
+    "application_sha256": "dcc0ba26de4ad37d3167f294595cbf273999bc4ff619e0f561b5fd636f577184",
+    "write_hash_checks_passed": 4,
+    "failure": "Repeated assertion in app_main: 32768-byte https_upload task stack allocation failed"
+  },
+  "whole_chip_erase": false,
+  "efuses_changed": false,
+  "validation": {
+    "firmware_host_suite": "PASS",
+    "usb_client_tests": "PASS, 13 tests",
+    "esp32s3_build": "PASS",
+    "boot_capture": "ROM DOWNLOAD(USB/UART0), waiting for download",
+    "later_usb_status": "PASS with Linux native-USB DTR and RTS retained asserted",
+    "application_startup": "PASS, configured firmware boot after USB save and subsequent application update",
+    "display": "Owner confirmed setup QR and short password; live sensor pages pending",
+    "real_ble_reception": "PASS, two unregistered live tags during bounded discovery",
+    "cloud_and_power_recovery": "HTTPS enrollment and configured restart PASS; physical power-cut and battery recovery PENDING",
+    "phone_setup": "Android association and DHCP PASS after BLE pause; browser socket correction host-tested, physical retry not performed after owner chose USB setup"
+  },
+  "raw_logs": "Private files under ignored .local/; hardware identifiers omitted from this record",
+  "qr_update": {
+    "application_sha256": "941d76719507ae63a22ad1b05f44ca09a7953f4750d938a322f4a3a2d66566fd",
+    "application_bytes": 1152432,
+    "application_write_hash_verified": true,
+    "package": ".local/firmware-preview-qr",
+    "setup_password_characters": 8,
+    "qr_encoder": "Nayuki 1.8.0, commit 720f62bddb7226106071d4728c292cb1df519ceb",
+    "independent_decode": "ZXing-C++ 2.3.0: exact synthetic Wi-Fi payload decoded in all four rotations",
+    "display": "Owner confirmed QR visible after normal power-on"
+  },
+  "bootfix_source_sha256": {
+    "firmware/sdkconfig.defaults": "64fffbe3bb89fb7e379a80729dc5c442e54a4634ee92c3c0b1d1968629600c49",
+    "firmware/main/main.c": "267ba35d31efa27003ffeefd330d57f935f375be993419bfbe11eede2ef4b0b2",
+    "tools/s3-bench.py": "8234d768f3bd5292a3583e59c3768bb4b2cf1d237ddb493071466b5e4cde64af",
+    "tools/test_s3_bench.py": "7316e2c096d94240b7c5fe71baff4dbfc2039a2654f4a338a03592eea295ba11"
+  },
+  "wifi_update": {
+    "package": ".local/firmware-preview-wifi",
+    "application_sha256": "a343a9feb0e79ed6bac445305edb8ed924be4cee1dbea63bec4a6d4b74087caa",
+    "application_bytes": 1153120,
+    "application_write_hash_verified": true,
+    "android_association": "PASS, owner confirmation plus USB association count 1",
+    "dhcp": "PASS, USB lease count 1",
+    "ble_during_setup": false,
+    "ble_after_timeout": true,
+    "http_result": "Owner reported connection reset; SDK dual-stack listener exposed IPv4-only address validation defect"
+  },
+  "usb_setup_update": {
+    "initial_application_sha256": "69bc973681b6e42b87d57bf6e9cbec79171c0c68ec11c5b4d0a40aadb1a7728a",
+    "initial_package": ".local/firmware-preview-usb-setup",
+    "settings_save": "PASS, explicit SETUP acknowledgement; request body redacted from USB report",
+    "initial_configured_startup": "FAIL, InstrFetchProhibited from esp_timer task; 3.5 KiB NVS input buffer moved off startup stack for retest",
+    "mbedtls_allocations": "PSRAM; internal largest free block measured 11264 bytes versus 16384-byte TLS input record",
+    "usb_client_tests": "PASS, 13 tests including private-file validation, report redaction and no retry after lost acknowledgement",
+    "form_tests": "PASS, HTTP CSRF retained; USB enrollment, Wi-Fi repair and pending-proof preservation",
+    "socket_tests": "PASS, IPv4 and IPv4-mapped IPv6; reject other networks/native IPv6/truncated addresses",
+    "package": ".local/firmware-preview-usb-final",
+    "application_sha256": "5a0967a1645686480f42498c843b5e8d059eb859853c5be5a07c0df69369b9de",
+    "application_bytes": 1154352,
+    "application_write_hash_verified": true,
+    "configured_startup_correction": "NVS input buffer moved to allocated memory; compiled cabin_config_load stack frame fell from 3552 to 48 bytes",
+    "configured_startup": "PASS with persisted Wi-Fi and cloud identity; no settings resent after final application update",
+    "tls_enrollment": "PASS, certificate-validated HTTPS and D1 redemption/contact evidence",
+    "build_log_sha256": "a09af4406e13e1e2521fc1f867bf0d58464c68e4d30295964d0c13fb015e118e",
+    "runtime": {
+      "report_result": "commands_completed",
+      "distinct_boot_ids": 1,
+      "observed_uptime_ms": 67982,
+      "heard_tags": 1,
+      "registered_sensors": 0,
+      "wifi_connected": true,
+      "cloud_enrolled": true,
+      "backend_status": 1,
+      "clock_quality_after_restart": "rtc",
+      "setup_active": false,
+      "ble_scanning": true,
+      "storage_ready": true,
+      "data_loss_count": 0,
+      "free_internal_heap_bytes": 38855,
+      "minimum_free_internal_heap_bytes": 34587,
+      "largest_internal_block_bytes": 14848,
+      "stack_free_bytes": {
+        "acquisition": 7988,
+        "display": 3980,
+        "upload": 16484,
+        "maintenance": 4012,
+        "usb": 9368
+      }
+    }
+  },
+  "bootfix_package": {
+    "path": ".local/firmware-preview-bootfix",
+    "files": {
+      "bootloader/bootloader.bin": {
+        "bytes": 21056,
+        "sha256": "18a67e249cdc7ff62a689625592067d96a74189a0a2bf0d21bd3618c888e0a79"
+      },
+      "partition_table/partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "5e4600d8a9787e2df9dcbda76ceccfae3ea4f8fe7b1289a278c6c7b6ff584073"
+      },
+      "ota_data_initial.bin": {
+        "bytes": 8192,
+        "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+      },
+      "cabin_monitor.bin": {
+        "bytes": 1144336,
+        "sha256": "00d043880a019d7188b8666006cf1a2a1c9500f0ec6323ab45cb3dbdef7a87ae"
+      },
+      "flash_args": {
+        "bytes": 179,
+        "sha256": "6d1b1a5847cb1af072a3461c3f6dd687813009993bc7ef47d0d354b92021bd60"
+      },
+      "flasher_args.json": {
+        "bytes": 1059,
+        "sha256": "ab2811543704075591eaa58840a6923283859d648883b70d53b83add6ba46eeb"
+      }
+    }
+  },
+  "bootfix_memory_correction": {
+    "SPIRAM_MALLOC_ALWAYSINTERNAL": 1024,
+    "SPIRAM_MALLOC_RESERVE_INTERNAL": 131072,
+    "SPIRAM_TRY_ALLOCATE_WIFI_LWIP": true,
+    "BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL": true,
+    "application_task_stacks": "internal",
+    "mbedtls_allocations": "internal"
+  },
+  "bootfix_build_log_sha256": "dd932b442985ee305bd19c06b332b9108424967c99d28a696603f8736fdc460b",
+  "first_full_flash_write_hash_checks_passed": 4,
+  "package": {
+    "path": ".local/firmware-preview-family",
+    "files": {
+      "bootloader/bootloader.bin": {
+        "bytes": 21056,
+        "sha256": "18a67e249cdc7ff62a689625592067d96a74189a0a2bf0d21bd3618c888e0a79"
+      },
+      "partition_table/partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "5e4600d8a9787e2df9dcbda76ceccfae3ea4f8fe7b1289a278c6c7b6ff584073"
+      },
+      "ota_data_initial.bin": {
+        "bytes": 8192,
+        "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+      },
+      "cabin_monitor.bin": {
+        "bytes": 1157616,
+        "sha256": "599ec5f9c9517835fca9a7f9cda7b39ace4f7595ea283e70d7e10d8e473182d7"
+      },
+      "flash_args": {
+        "bytes": 179,
+        "sha256": "6d1b1a5847cb1af072a3461c3f6dd687813009993bc7ef47d0d354b92021bd60"
+      },
+      "flasher_args.json": {
+        "bytes": 1059,
+        "sha256": "ab2811543704075591eaa58840a6923283859d648883b70d53b83add6ba46eeb"
+      }
+    }
+  },
+  "latest_application_write_hash_verified": true,
+  "qr_runtime": {
+    "duration_seconds": 40.846,
+    "distinct_boot_ids": 1,
+    "heard_tags": 2,
+    "storage_ready": true,
+    "minimum_observed_internal_free_bytes": 24995,
+    "display_stack_free_bytes": 3768
+  },
+  "runtime": {
+    "report_result": "commands_completed",
+    "boot_count": 1,
+    "registered_sensors": 2,
+    "heard_sensors": 2,
+    "wifi_connected": true,
+    "cloud_enrolled": true,
+    "clock_quality": "synchronized",
+    "backend_status": 1,
+    "data_loss_count": 0,
+    "display_stack_free_bytes": 4176,
+    "upload_stack_free_bytes": 16232,
+    "free_internal_heap_bytes": 37791,
+    "uptime_ms": 155550
+  },
+  "latest_source_sha256": {
+    "firmware/sdkconfig.defaults": "87d6384fbc42439e0bb4f920078ade09b2668b89b67fdb62fe3da28e4c463777",
+    "firmware/main/main.c": "0edaca9158d1bb42a49bd2ac1f28c5f53ab8454fc034b5dd99531ceb48cb68f2",
+    "firmware/main/config.c": "54393195d8c35665efa48033a77043c2b02386584c890ea23ee3d16d2a23e4bf",
+    "firmware/main/setup.c": "c3862c092179cc53f76200f8bd2585ed2ecf607b29a199a1f4bcd0fec5df41a6",
+    "firmware/main/setup_form.c": "15f4450c165633f263741792cb9194376a9774b350ae719b84f12747e1d55763",
+    "firmware/main/setup_socket.c": "318dd552e515aadeb3d10c0afac2236e2717da072ccb1be77be220eb42c701ba",
+    "tools/s3-bench.py": "3252bb51fe2f37b3bc9abf82c5bae10c09a7d0b31b598ef718931e5342fa35ce",
+    "tools/test_s3_bench.py": "0e1888a4962d07b41901be684e76e387691153fb2c51579501594fb988489713",
+    "firmware/main/cloud_discovery.c": "1bbf01dc283183084640d9999cadb787a3537222ca4ae60e58f071ccc2040a49",
+    "firmware/main/cloud_discovery.h": "051932a35a310a233ccb4e69a583e6bec51b98a702c376c124a2e0675b5a6d25",
+    "firmware/main/views.c": "e7d41caf579210bd8572defa1c3c8b2bf69069b4e08c73364b8be3e4c26cb24f",
+    "firmware/components/cabin_board/text.c": "1ec653a1bfc81b2e20cf3abb8964ef1fbdba87af4a4f3b2f34511176d38ac1e0"
+  },
+  "remote_discovery_update": {
+    "application_write_hash_verified": true,
+    "build_log_sha256": "f237cc66d5a10fba5850fd8a0f00d807817042439ffa96386e847fc5e82eba39",
+    "flash_log_sha256": "a285c0831aa8e05582575cb1b3f9836990818d20d0788022e3ecb107e89f68cc",
+    "cloud_requested_scan": "PASS, completed with two real candidates",
+    "usb_commands_during_scan": ["STATUS", "READINGS"],
+    "registration": "No tags assigned; owner selects and names them in the dashboard",
+    "evidence": "remote-discovery.json",
+    "runtime": {
+      "report_result": "commands_completed",
+      "distinct_boot_ids": 1,
+      "observed_uptime_ms": 86345,
+      "cloud_discovery_candidates": 2,
+      "registered_sensors": 0,
+      "wifi_connected": true,
+      "cloud_enrolled": true,
+      "backend_status": 1,
+      "clock_quality": "synchronized",
+      "setup_active": false,
+      "ble_scanning": true,
+      "storage_ready": true,
+      "data_loss_count": 0,
+      "free_internal_heap_bytes": 38851,
+      "minimum_free_internal_heap_bytes": 34399,
+      "largest_internal_block_bytes": 14848,
+      "stack_free_bytes": {
+        "acquisition": 7988,
+        "display": 3980,
+        "upload": 16276,
+        "maintenance": 3548,
+        "usb": 9640
+      }
+    }
+  },
+  "family_update": {
+    "application_write_hash_verified": true,
+    "owner_confirmed_larger_values_and_KEY": true,
+    "evidence": "family-test.json"
+  }
+}

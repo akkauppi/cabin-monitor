@@ -1,0 +1,287 @@
+{
+  "environment": "local Python SQLite; complete retained synthetic data set, not remote D1 billing",
+  "sqlite_version": "3.45.1",
+  "seed": 42,
+  "sensor_count": 5,
+  "interval_seconds": 300,
+  "policy": {
+    "detail_days": 30,
+    "hourly_days": 1830,
+    "daily_days": 3660,
+    "replay_days": 90
+  },
+  "size_bytes": 131792896,
+  "baseline_bytes": 180224,
+  "rows": {
+    "observations": 43200,
+    "evaluation_work": 43200,
+    "observation_receipts": 87840,
+    "hour_summaries": 219605,
+    "day_summaries": 18305
+  },
+  "table_and_index_bytes": {
+    "enrollment_rate_limits": 4096,
+    "enrollments": 4096,
+    "enrollments_expiry": 4096,
+    "evaluation_pending": 921600,
+    "evaluation_work": 5378048,
+    "family_view": 4096,
+    "gateway_discovery": 4096,
+    "gateway_discovery_expiry": 4096,
+    "gateways": 4096,
+    "gateways_site": 4096,
+    "history_rollups": 26546176,
+    "history_rollups_expiry": 6885376,
+    "history_rollups_first": 6815744,
+    "latest_readings": 4096,
+    "observation_receipts": 17854464,
+    "observation_receipts_expiry": 10919936,
+    "observations": 44347392,
+    "observations_retention": 696320,
+    "observations_sensor_time": 692224,
+    "retention_state": 4096,
+    "sensors": 4096,
+    "sensors_site": 4096,
+    "sites": 4096,
+    "sqlite_autoindex_enrollments_1": 4096,
+    "sqlite_autoindex_enrollments_2": 4096,
+    "sqlite_autoindex_evaluation_work_1": 5300224,
+    "sqlite_autoindex_family_view_1": 4096,
+    "sqlite_autoindex_gateway_discovery_1": 4096,
+    "sqlite_autoindex_gateways_1": 4096,
+    "sqlite_autoindex_gateways_2": 4096,
+    "sqlite_autoindex_observations_1": 5300224,
+    "sqlite_autoindex_retention_state_1": 4096,
+    "sqlite_autoindex_sensors_1": 4096,
+    "sqlite_autoindex_sensors_2": 4096,
+    "sqlite_autoindex_sites_1": 4096,
+    "sqlite_autoindex_user_roles_1": 4096,
+    "sqlite_schema": 28672,
+    "sqlite_stat1": 4096,
+    "user_roles": 4096
+  },
+  "free_database_limit_bytes": 500000000,
+  "planning_ceiling_bytes": 350000000,
+  "fits_with_30_percent_headroom": true,
+  "remaining_bytes": 368207104,
+  "schema_migrations": {
+    "0001_initial.sql": "dd57d1b1d804148d7c57d91b08f0ecd25129de16a0a5c7f25948b14af5c055f3",
+    "0002_provisioning.sql": "ebdf37b2dd653ba19c2be7f842cfa7e2e68940bc32d3842a5a65bca8a7485276",
+    "0003_discovery.sql": "32e2346aa13930ed9276e18025b2c274b3b6e95e57579b355de84f7e683c68cb",
+    "0004_family_view.sql": "673f64d4a68ec020b43b6a41b622cacae29b348885bbcae6f1c08e151f050d2b",
+    "0005_history_rollups.sql": "d20be1fd68c829956b58714437949ea2a40e92d3d1f16cedde2daef8b4223516",
+    "0006_retention.sql": "a45d295c0f56e39763cad0b221af8f00f3ab4fd780b65ea7d8c2efc410681c9d"
+  },
+  "elapsed_seconds": 18.53,
+  "full_horizon_query_checks": {
+    "preview": [
+      {
+        "sql": "SELECT count(*) AS detail_rows,\n      COALESCE(SUM(CASE WHEN COALESCE(o.observed_at,o.window_end,o.received_at)<?2 AND ready.observation_rowid IS NOT NULL THEN 1 ELSE 0 END),0) AS removable_details,\n      COALESCE(SUM(CASE WHEN COALESCE(o.observed_at,o.window_end,o.received_at)<?2 AND ready.observation_rowid IS NOT NULL THEN length(o.payload) ELSE 0 END),0) AS removable_payload_bytes,\n      COALESCE(SUM(CASE WHEN COALESCE(o.observed_at,o.window_end,o.received_at)<?2 AND l.sensor_id IS NOT NULL THEN 1 ELSE 0 END),0) AS protected_current,\n      COALESCE(SUM(CASE WHEN COALESCE(o.observed_at,o.window_end,o.received_at)<?2 AND ready.observation_rowid IS NULL AND l.sensor_id IS NULL THEN 1 ELSE 0 END),0) AS blocked_details\n      FROM observations o LEFT JOIN retention_ready ready ON COALESCE(o.observed_at,o.window_end,o.received_at)<?2 AND ready.observation_rowid=o.rowid\n      LEFT JOIN latest_readings l ON l.sensor_id=o.sensor_id AND l.gateway_id=o.gateway_id AND l.record_id=o.record_id\n      WHERE o.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1)",
+        "elapsed_ms": 648.39,
+        "returned_rows": 1,
+        "query_plan": [
+          "SCAN o",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "SEARCH o USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN",
+          "CORRELATED SCALAR SUBQUERY 4",
+          "SEARCH l USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 5",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "CORRELATED SCALAR SUBQUERY 6",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "SEARCH l USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN"
+        ]
+      },
+      {
+        "sql": "SELECT COALESCE(SUM(period='hour'),0) AS hourly_rows,COALESCE(SUM(period='day'),0) AS daily_rows\n      FROM history_rollups WHERE sensor_id IN (SELECT id FROM sensors WHERE site_id=?)",
+        "elapsed_ms": 48.16,
+        "returned_rows": 1,
+        "query_plan": [
+          "SEARCH history_rollups USING COVERING INDEX history_rollups_first (sensor_id=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)"
+        ]
+      }
+    ],
+    "automatic": [
+      {
+        "sql": "INSERT INTO retention_state(site_id,detail_before,last_run_at) VALUES(?,?,?)\n      ON CONFLICT(site_id) DO UPDATE SET detail_before=MAX(detail_before,excluded.detail_before),last_run_at=excluded.last_run_at",
+        "elapsed_ms": 0.18,
+        "returned_rows": 0,
+        "query_plan": []
+      },
+      {
+        "sql": "DELETE FROM observations WHERE rowid IN (\n      SELECT o.rowid FROM observations o INDEXED BY observations_retention\n      WHERE o.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1) AND COALESCE(o.observed_at,o.window_end,o.received_at)<?2\n      AND EXISTS(SELECT 1 FROM retention_ready ready WHERE ready.observation_rowid=o.rowid)\n      ORDER BY COALESCE(o.observed_at,o.window_end,o.received_at),o.sensor_id,o.rowid LIMIT ?3) RETURNING record_id",
+        "elapsed_ms": 45.23,
+        "returned_rows": 400,
+        "query_plan": [
+          "SEARCH observations USING INTEGER PRIMARY KEY (rowid=?)",
+          "LIST SUBQUERY 3",
+          "SEARCH o USING INDEX observations_retention (<expr><?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 5",
+          "SEARCH l USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 6",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "CORRELATED SCALAR SUBQUERY 7",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "SEARCH evaluation_work USING COVERING INDEX sqlite_autoindex_evaluation_work_1 (gateway_id=? AND record_id=?)",
+          "SCAN latest_readings"
+        ]
+      },
+      {
+        "sql": "DELETE FROM observation_receipts WHERE (gateway_id,record_id) IN (\n      SELECT gateway_id,record_id FROM observation_receipts INDEXED BY observation_receipts_expiry WHERE expires_at<? AND gateway_id IN (SELECT id FROM gateways WHERE site_id=?)\n      ORDER BY expires_at LIMIT ?) RETURNING record_id",
+        "elapsed_ms": 14.55,
+        "returned_rows": 400,
+        "query_plan": [
+          "SEARCH observation_receipts USING PRIMARY KEY (gateway_id=? AND record_id=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH observation_receipts USING COVERING INDEX observation_receipts_expiry (expires_at<?)",
+          "LIST SUBQUERY 1",
+          "SCAN gateways"
+        ]
+      },
+      {
+        "sql": "DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (\n      SELECT h.sensor_id,h.period,h.timezone,h.bucket_at FROM history_rollups h INDEXED BY history_rollups_expiry\n      WHERE h.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1) AND h.period='hour' AND h.bucket_end<=?2\n      AND (h.bucket_end<=?3 OR (\n        EXISTS(SELECT 1 FROM history_rollups d INDEXED BY history_rollups_expiry WHERE d.sensor_id=h.sensor_id AND d.period='day' AND d.bucket_at<=h.first_observed_at AND d.bucket_end>h.first_observed_at)\n        AND EXISTS(SELECT 1 FROM history_rollups d INDEXED BY history_rollups_expiry WHERE d.sensor_id=h.sensor_id AND d.period='day' AND d.bucket_at<=h.last_observed_at AND d.bucket_end>h.last_observed_at)))\n      ORDER BY h.bucket_at LIMIT ?4) RETURNING bucket_at",
+        "elapsed_ms": 1.92,
+        "returned_rows": 125,
+        "query_plan": [
+          "SEARCH history_rollups USING PRIMARY KEY (ANY(sensor_id) AND ANY(period) AND ANY(timezone) AND bucket_at=?)",
+          "LIST SUBQUERY 4",
+          "SEARCH h USING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "LIST SUBQUERY 4",
+          "SEARCH h USING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      {
+        "sql": "DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (\n      SELECT sensor_id,period,timezone,bucket_at FROM history_rollups INDEXED BY history_rollups_expiry WHERE sensor_id IN (SELECT id FROM sensors WHERE site_id=?)\n      AND period='day' AND bucket_end<=? ORDER BY bucket_at LIMIT ?) RETURNING bucket_at",
+        "elapsed_ms": 0.73,
+        "returned_rows": 5,
+        "query_plan": [
+          "SEARCH history_rollups USING PRIMARY KEY (ANY(sensor_id) AND ANY(period) AND ANY(timezone) AND bucket_at=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH history_rollups USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "LIST SUBQUERY 2",
+          "SEARCH history_rollups USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      }
+    ],
+    "manual": [
+      {
+        "sql": "INSERT INTO retention_state(site_id,detail_before,last_run_at) VALUES(?,?,?)\n      ON CONFLICT(site_id) DO UPDATE SET detail_before=MAX(detail_before,excluded.detail_before),last_run_at=excluded.last_run_at",
+        "elapsed_ms": 0.07,
+        "returned_rows": 0,
+        "query_plan": []
+      },
+      {
+        "sql": "DELETE FROM observations WHERE rowid IN (\n      SELECT o.rowid FROM observations o INDEXED BY observations_retention\n      WHERE o.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1) AND COALESCE(o.observed_at,o.window_end,o.received_at)<?2\n      AND EXISTS(SELECT 1 FROM retention_ready ready WHERE ready.observation_rowid=o.rowid)\n      ORDER BY COALESCE(o.observed_at,o.window_end,o.received_at),o.sensor_id,o.rowid LIMIT ?3) RETURNING record_id",
+        "elapsed_ms": 57.13,
+        "returned_rows": 400,
+        "query_plan": [
+          "SEARCH observations USING INTEGER PRIMARY KEY (rowid=?)",
+          "LIST SUBQUERY 3",
+          "SEARCH o USING INDEX observations_retention (<expr><?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 5",
+          "SEARCH l USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 6",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "CORRELATED SCALAR SUBQUERY 7",
+          "SEARCH h USING PRIMARY KEY (sensor_id=? AND period=? AND timezone=? AND bucket_at=?)",
+          "SEARCH evaluation_work USING COVERING INDEX sqlite_autoindex_evaluation_work_1 (gateway_id=? AND record_id=?)",
+          "SCAN latest_readings"
+        ]
+      },
+      {
+        "sql": "DELETE FROM observation_receipts WHERE (gateway_id,record_id) IN (\n      SELECT gateway_id,record_id FROM observation_receipts INDEXED BY observation_receipts_expiry WHERE expires_at<? AND gateway_id IN (SELECT id FROM gateways WHERE site_id=?)\n      ORDER BY expires_at LIMIT ?) RETURNING record_id",
+        "elapsed_ms": 10.72,
+        "returned_rows": 400,
+        "query_plan": [
+          "SEARCH observation_receipts USING PRIMARY KEY (gateway_id=? AND record_id=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH observation_receipts USING COVERING INDEX observation_receipts_expiry (expires_at<?)",
+          "LIST SUBQUERY 1",
+          "SCAN gateways"
+        ]
+      },
+      {
+        "sql": "DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (\n      SELECT h.sensor_id,h.period,h.timezone,h.bucket_at FROM history_rollups h INDEXED BY history_rollups_expiry\n      WHERE h.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1) AND h.period='hour' AND h.bucket_end<=?2\n      AND (h.bucket_end<=?3 OR (\n        EXISTS(SELECT 1 FROM history_rollups d INDEXED BY history_rollups_expiry WHERE d.sensor_id=h.sensor_id AND d.period='day' AND d.bucket_at<=h.first_observed_at AND d.bucket_end>h.first_observed_at)\n        AND EXISTS(SELECT 1 FROM history_rollups d INDEXED BY history_rollups_expiry WHERE d.sensor_id=h.sensor_id AND d.period='day' AND d.bucket_at<=h.last_observed_at AND d.bucket_end>h.last_observed_at)))\n      ORDER BY h.bucket_at LIMIT ?4) RETURNING bucket_at",
+        "elapsed_ms": 0.39,
+        "returned_rows": 5,
+        "query_plan": [
+          "SEARCH history_rollups USING PRIMARY KEY (ANY(sensor_id) AND ANY(period) AND ANY(timezone) AND bucket_at=?)",
+          "LIST SUBQUERY 4",
+          "SEARCH h USING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "LIST SUBQUERY 4",
+          "SEARCH h USING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH d USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end>?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      {
+        "sql": "DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (\n      SELECT sensor_id,period,timezone,bucket_at FROM history_rollups INDEXED BY history_rollups_expiry WHERE sensor_id IN (SELECT id FROM sensors WHERE site_id=?)\n      AND period='day' AND bucket_end<=? ORDER BY bucket_at LIMIT ?) RETURNING bucket_at",
+        "elapsed_ms": 0.03,
+        "returned_rows": 0,
+        "query_plan": [
+          "SEARCH history_rollups USING PRIMARY KEY (ANY(sensor_id) AND ANY(period) AND ANY(timezone) AND bucket_at=?)",
+          "LIST SUBQUERY 2",
+          "SEARCH history_rollups USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY",
+          "LIST SUBQUERY 2",
+          "SEARCH history_rollups USING COVERING INDEX history_rollups_expiry (period=? AND bucket_end<?)",
+          "LIST SUBQUERY 1",
+          "SEARCH sensors USING COVERING INDEX sensors_site (site_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "D1 storage accounting and future fragmentation can differ.",
+    "Includes unprocessed evaluation work, indexes and one extra day of replay receipts.",
+    "Maximum-length gateway ID and shuffled summary/random record keys; measurement payloads are representative, not the protocol maximum.",
+    "No photos or floor plans stored in D1. Unknown-time diagnostics share the bounded receipt lifetime; they never contribute to dated summaries.",
+    "Storage capacity only; a one-minute profile also increases Cloudflare daily read/write usage."
+  ]
+}

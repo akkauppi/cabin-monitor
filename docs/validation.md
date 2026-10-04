@@ -1,0 +1,81 @@
+# Validation ledger
+
+Updated **4 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
+
+## Current release: 0.4.3
+
+[Release evidence](evidence/unattended-20261004.json) records hashes, test scope and deployment versions. The full application run passed 67 tests; a later focused operations run passed six, including one new sensor-replacement case. Ten Playwright cases, 18 Python tests and TypeScript/Svelte checks passed. The signed firmware and web builds passed.
+
+| Area             | Verified result                                                                                                                                                        | Limit                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Worker/auth/data | Ingestion/retries, enrollment/configuration, role/site/CSRF isolation, discovery, history, retention, health and assigned OTA cases passed against local Workers/D1    | Local tests do not measure account quota exhaustion or cloud CPU         |
+| Browser          | Finnish owner/family comparison, gaps, freshness, mobile layout, install fallback, cleanup and health/update confirmation passed                                       | Native Android installation was not physically tested                    |
+| Firmware core    | Actual C parser, clock/RTC transport model, discovery, setup QR/socket and Finnish 0–5 sensor layouts passed with sanitizers                                           | Models do not reproduce all radio/FreeRTOS/flash timing                  |
+| Journal/actor    | 21,600 records retained for the 72-hour five-sensor/one-minute target; 22,716 capacity; append/ack/reclaim fault models, current-first selection and quarantine passed | Real flash power cuts at each write boundary remain untested             |
+| Wire/setup/ACK   | Actual C serialization checked against shared schema; configuration/NVS model and bounded ACK cases passed                                                             | Modeled NVS is not a physical durability test                            |
+| Target build     | ESP-IDF v5.5.2, signed 0.4.3 image, 1,183,744 bytes, 62% application slot free                                                                                         | Compilation alone proves no electrical behavior                          |
+| Backup/migration | Private pre-migration exports restored locally; integrity, foreign keys and preservation checked before live migrations                                                | Separate remote D1 restore and scheduled independent backups remain open |
+
+## Web history correction, 4 October 2026
+
+After the firmware release, the owner and family Workers received a chart-only
+behavior correction. A last sample near a five-minute boundary could create an
+empty chart bucket despite consecutive source windows. Detailed history now
+includes metric-specific collection bounds, and the chart uses those bounds
+for continuity. Stored aggregates, retention, schema and bridge firmware were
+unchanged; genuine collection breaks remain visible.
+
+The updated application passed **69 backend tests**, TypeScript/Svelte checks
+and its production build. Four focused Playwright cases passed: existing family
+access/history, multi-sensor comparison, and new owner/family regressions for
+bucket jitter, genuine breaks and metric-specific missing data. Chromium was
+already installed at a custom path; the successful browser command used
+`PLAYWRIGHT_BROWSERS_PATH=/tmp/cabin-playwright npx playwright test --grep 'chart connects|comparison uses|Finnish family link'`.
+
+Live read-only verification matched every pre-existing aggregate in the saved
+audit interval and removed one false gap per sensor after the power cycle. A
+390-pixel-wide live family browser rendered all four last-hour series with the
+expected collection breaks, no overflow and no browser errors. Owner behavior
+was browser-tested locally; both Worker deployments completed. See
+[dated web evidence](evidence/chart-continuity-20261004.json).
+
+## Physical recovery and unattended start
+
+| Test                  | Observed result                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Task watchdog         | Suspended uploader caused reset reason 6; healthy monitoring/cloud returned in 66.9 seconds                                                       |
+| Wi-Fi interruption    | Disconnected for 90 seconds; recovered in 93.2 seconds with the same boot, readings continuing, no reported loss                                  |
+| OTA rollback          | Signed 0.4.2 candidate was restarted while pending; previous 0.4.1 booted and reported rollback                                                   |
+| Successful OTA        | A new request validated 0.4.2; final 0.4.3 also validated with a current-boot dated measurement acknowledgement                                   |
+| Final external supply | Owner removed battery and power-cycled; cloud confirmed a new power-on boot, four current-boot measurements, empty queue and zero loss/quarantine |
+
+The external-supply test started the unattended run around **13:03 Europe/Helsinki on 4 October 2026**. At 13:05 all four readings were fresh and no alerts active. [Start evidence](evidence/unattended-start-20261004.json). The 48–72-hour soak and 1–3-month field run remain in progress, not passed.
+
+USB provisioning/cloud enrollment, the on-screen Wi-Fi QR, Android association/DHCP and timeout, real BLE reception, readable Finnish values and KEY cycling have physical evidence. The original Android portal request reset exposed an IPv4-mapped IPv6 check defect; its host-tested correction still needs a physical browser retest. See [provisioning](provisioning.md).
+
+## Storage horizon
+
+The full retained five-sensor SQLite model includes all indexes, replay receipts, evaluation work, five-year hourly and ten-year daily summaries. Base sizes are 131,792,896 bytes at five minutes and 311,611,392 bytes at one minute. One bridge's 30-day health history adds 7,380,992 bytes, for totals of **139,173,888** and **318,992,384** bytes. Both pass the 350 MB planning ceiling; these are local storage measurements, not billable D1 usage or guaranteed remote timings.
+
+[Normal profile](evidence/capacity-retained-five-sensors.json), [fast profile](evidence/capacity-retained-five-sensors-fast.json), [operations overhead](evidence/capacity-operations.json), [policy and reproduction](history-storage.md).
+
+## Historical evidence
+
+These retain the result at the time of the test. Older firmware versions, test counts and pending gates do not override current evidence above.
+
+| Evidence                                                                                        | What it records                                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Initial backend](evidence/m2-backend.json), [browser](evidence/m2-browser.json)                | Early end-to-end and authorization checks                                                                           |
+| [Journal](evidence/m2-journal.json), [ACK](evidence/m2-ack-parser.json)                         | Durable-queue and parser models                                                                                     |
+| [Early target build](evidence/firmware-build.json), [M2 build](evidence/firmware-build-m2.json) | Pinned toolchain and historical artifacts                                                                           |
+| [First flash](evidence/s3-flash.json)                                                           | Startup memory/USB fixes and successful provisioning; superseded broken preview packages are not release candidates |
+| [Cloud deployment](evidence/cloudflare-deployment.json)                                         | Initial account/schema/Access checks                                                                                |
+| [Remote discovery](evidence/remote-discovery.json)                                              | Actual S3 scan requested without USB configuration                                                                  |
+| [Family view](evidence/family-test.json)                                                        | Finnish display/KEY acceptance, sharing and 720-hour Access sessions                                                |
+| [Retention release](evidence/retention-family-20261004.json)                                    | Summary backfill, preservation and family history/cleanup                                                           |
+
+## Remaining physical and operational checks
+
+Review the soak's health/history for unexplained boot changes, increasing loss, memory decline, stale sensors and undrained queues. Longer radio range/coexistence, enclosure self-heating, ADC calibration, current draw, RTC drift/backup, battery endurance/depletion recovery and actual flash-write power interruption need their own measurements. The observed cold start and short Wi-Fi interruption do not cover every power/network failure.
+
+Hardware setup and future repeatable bench procedures are in [hardware](hardware.md) and [USB bench](s3-bench.md). The device is now unattended; fault injection and firmware deployment require an authorized maintenance task rather than routine documentation validation.

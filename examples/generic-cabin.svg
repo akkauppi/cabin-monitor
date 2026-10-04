@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <title>Original fictional cabin plan; not a real building</title>
+  <rect width="600" height="400" fill="#faf8f2"/>
+  <g fill="none" stroke="#3e4b43" stroke-width="8">
+    <path d="M40 40H560V360H40Z"/>
+    <path d="M350 40V160M350 225V360M350 200H560M40 240H170M230 240H350"/>
+  </g>
+  <g fill="#3e4b43" font-family="sans-serif" font-size="20" text-anchor="middle">
+    <text x="190" y="145">Living area</text>
+    <text x="190" y="310">Entry</text>
+    <text x="455" y="125">Bedroom</text>
+    <text x="455" y="290">Storage</text>
+  </g>
+</svg>

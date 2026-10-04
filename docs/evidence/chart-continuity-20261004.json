@@ -1,0 +1,110 @@
+{
+  "checked_at": "2026-10-04T10:46:19.037Z",
+  "scope": "Owner and family web history continuity; firmware remains 0.4.3",
+  "cause": "Last measurement timestamps around a five-minute boundary can leave an empty chart bucket although source collection windows are consecutive.",
+  "change": "Detailed history returns per-metric source window bounds. Charts join consecutive windows with at most one second of timestamp rounding; summary gaps retain existing behavior.",
+  "deployment": {
+    "dashboard": "d7201b77-dbda-4be2-8f23-7f24a7517c1f",
+    "family": "b13eec83-7714-47be-9f2f-1169acb38b9c",
+    "gateway_redeployed": false,
+    "firmware_updated": false,
+    "database_migration": false
+  },
+  "validation": {
+    "backend": {
+      "command": "npm test",
+      "passed": 69,
+      "failed": 0
+    },
+    "browser": {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=/tmp/cabin-playwright npx playwright test --grep 'chart connects|comparison uses|Finnish family link'",
+      "passed": 4,
+      "failed": 0,
+      "coverage": [
+        "family access and history",
+        "shared comparison and missing readings",
+        "owner source-window continuity and metric gaps",
+        "family source-window continuity and metric gaps"
+      ]
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "errors": 0,
+      "warnings": 0
+    },
+    "build": {
+      "command": "npm run build",
+      "result": "pass"
+    },
+    "live_api": {
+      "checked_at": "2026-10-04T10:46:12.839257+00:00",
+      "audited_range_end": "2026-10-04T10:33:43+00:00",
+      "unchanged_existing_aggregate_values": true,
+      "served_updated_chart_asset": true,
+      "sensor_results": [
+        {
+          "sensor_number": 1,
+          "points_since_power_cycle": 5,
+          "false_gaps_before": 1,
+          "gaps_after": 0
+        },
+        {
+          "sensor_number": 2,
+          "points_since_power_cycle": 5,
+          "false_gaps_before": 1,
+          "gaps_after": 0
+        },
+        {
+          "sensor_number": 3,
+          "points_since_power_cycle": 5,
+          "false_gaps_before": 1,
+          "gaps_after": 0
+        },
+        {
+          "sensor_number": 4,
+          "points_since_power_cycle": 5,
+          "false_gaps_before": 1,
+          "gaps_after": 0
+        }
+      ]
+    },
+    "live_browser": {
+      "checked_at": "2026-10-04T10:46:19.037Z",
+      "result": "pass",
+      "view": "family",
+      "range_hours": 1,
+      "sensor_count": 4,
+      "mobile_overflow": false,
+      "browser_errors": 0,
+      "series": [
+        {
+          "sensor_number": 1,
+          "points": 10,
+          "segments": 2
+        },
+        {
+          "sensor_number": 2,
+          "points": 10,
+          "segments": 2
+        },
+        {
+          "sensor_number": 3,
+          "points": 10,
+          "segments": 3
+        },
+        {
+          "sensor_number": 4,
+          "points": 11,
+          "segments": 3
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Collection bounds describe source windows, not every sample timestamp inside an aggregate.",
+    "Empty chart buckets do not gain fabricated points or inspection values.",
+    "Live browser verification used the public family view; owner chart behavior was verified with the local authenticated harness.",
+    "This correction does not complete the unattended field test."
+  ],
+  "private_artifacts": "Raw observations, API responses and screenshots remain under ignored .local/."
+}

@@ -1,0 +1,8 @@
+{
+  "bridge_count": 1,
+  "health_days": 30,
+  "samples": 8641,
+  "diagnostic_bytes_with_index": 7380992,
+  "five_sensors_normal_plus_health_bytes": 139173888,
+  "five_sensors_fast_plus_health_bytes": 318992384
+}

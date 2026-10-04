@@ -1,0 +1,99 @@
+name: Checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, verified 2026-10-02
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run licenses
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+      - run: npm run test:firmware
+      - run: python3 tools/test_tools.py
+      - run: python3 tools/test_s3_bench.py
+      - run: npm run build
+      - run: npm exec playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Measure current schema and query plans
+        run: python3 tools/capacity.py --days 1 --output .local/ci-capacity.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: application-validation
+          path: |
+            .local/ci-capacity.json
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      IDF_TOOLS_PATH: ${{ github.workspace }}/.local/idf-tools
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: espressif/esp-idf
+          ref: 30aaf64524299d3bde422ca9a2848090d1bc5d0f # v5.5.2
+          submodules: recursive
+          path: .local/esp-idf
+          persist-credentials: false
+      - run: .local/esp-idf/install.sh esp32s3
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - name: Compile generic firmware without private NVS data
+        shell: bash
+        run: |
+          source .local/esp-idf/export.sh
+          # Disposable CI key: never use a production OTA signing key in CI.
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out .local/ota-signing-key.pem
+          cd firmware
+          idf.py set-target esp32s3
+          idf.py build
+      - name: Validate actual firmware serializer against shared protocol
+        shell: bash
+        run: |
+          source .local/esp-idf/export.sh
+          sh firmware/tests/wire.sh
+          sh firmware/tests/setup.sh
+          sh firmware/tests/ack.sh
+      - name: Package generic firmware and all retained SDK notices
+        shell: bash
+        run: |
+          source .local/esp-idf/export.sh
+          python firmware/tools/package_preview.py \
+            --build-dir firmware/build \
+            --sdk-root "$IDF_PATH" \
+            --output .local/firmware-preview
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: firmware-compile-candidate
+          path: .local/firmware-preview/
+          if-no-files-found: error
+          retention-days: 14

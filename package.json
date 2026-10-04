@@ -1,0 +1,47 @@
+{
+  "name": "cabin-monitor",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node --import tsx tools/dev.ts",
+    "build": "vite build --config apps/dashboard/vite.config.ts && node --import tsx tools/build-workers.ts",
+    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./apps/dashboard/tsconfig.json",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "test:backend": "node --test --import tsx tests/backend*.test.ts",
+    "test:browser": "playwright test",
+    "test:firmware": "sh firmware/tests/run.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "simulate": "node tools/simulate.mjs",
+    "seed": "node tools/seed.mjs",
+    "capacity": "python3 tools/capacity.py",
+    "licenses": "node tools/check-licenses.mjs",
+    "test:e2e": "playwright test",
+    "capacity:retained": "python3 tools/capacity-retention.py"
+  },
+  "dependencies": {
+    "svelte": "5.57.1",
+    "zod": "4.6.5",
+    "jose": "6.2.12"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "vite": "8.3.2",
+    "typescript": "5.9.3",
+    "svelte-check": "4.7.6",
+    "wrangler": "4.116.0",
+    "miniflare": "4.20260730.0",
+    "@cloudflare/workers-types": "5.20260730.1",
+    "@types/node": "24.10.0",
+    "esbuild": "0.28.1",
+    "tsx": "4.23.15",
+    "@playwright/test": "1.63.0",
+    "prettier": "3.9.9",
+    "prettier-plugin-svelte": "4.1.1"
+  }
+}

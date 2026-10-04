@@ -1,0 +1,7 @@
+.local
+node_modules
+package-lock.json
+firmware
+apps/dashboard/dist
+dist
+*.svg

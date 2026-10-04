@@ -1,0 +1,16 @@
+{
+  "tested_date_local": "2026-10-03",
+  "environment": "Linux native C; AddressSanitizer and UndefinedBehaviorSanitizer; pinned ESP-IDF5.5.2 cJSON source",
+  "command": "IDF_PATH=/tmp/cabin-sdk/esp-idf-v5.5.2 sh firmware/tests/ack.sh",
+  "exit_code": 0,
+  "result": "PASS actual ACK parser: explicit masks, lost/missing outcomes, duplicate IDs, malformed and bounded JSON, contradictory replies, partial acceptance and quota retry",
+  "limitations": [
+    "Pure parser verification; physical flash acknowledgement persistence and actual ESP32 HTTP client remain separate gates"
+  ],
+  "source_sha256": {
+    "firmware/main/ack.c": "51d208d34419a2f5b1e1f046ffbfb1734cd6214af71aa35e6871e5895a2569fe",
+    "firmware/main/ack.h": "8277878d709c55e4f969816e6f935d77b9e96d70fe140537b749eafc23fc3d77",
+    "firmware/tests/ack_test.c": "33acbe43bbf28d994d1bca3d84661110e3e4fcfe04000ad18e40cdad01a24de0",
+    "firmware/tests/ack.sh": "2f1dc04b2f36d63659482c89bc113b7cd3d7375e298c8f970a2a29405b1c4969"
+  }
+}

@@ -1,0 +1,9 @@
+The unmodified qrcodegen.c and qrcodegen.h are from Project Nayuki's
+QR Code generator library, v1.8.0 (MIT license).
+Source: https://github.com/nayuki/QR-Code-generator
+Commit: 720f62bddb7226106071d4728c292cb1df519ceb
+SHA256 qrcodegen.c: 300eff07ee25baaa7578f20284411638154716379437391e7e689c0e6ce81403
+SHA256 qrcodegen.h: e82df4bff37d18b5863b9e7486fe6bda1b6cda8c3b9ecebfec473907265cb589
+The upstream copyright and license are retained in both files and in
+firmware/licenses/Nayuki-QR-MIT.txt for binary distributions.
+setup_qr.c and include/cabin_setup_qr.h are original Cabin Monitor code.

@@ -1,0 +1,32 @@
+{
+  "tested_date_local": "2026-10-03",
+  "environment": "Linux x86_64; Node 24.15.0; Miniflare 4.20260730.0; actual local Workers/D1 runtime",
+  "command": "node --test --import tsx tests/backend.test.ts tests/backend-provisioning.test.ts",
+  "exit_code": 0,
+  "tests": 47,
+  "passed": 47,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 63967.966881,
+  "scope": [
+    "17 provisioning/configuration fixtures and transactional fault/concurrency tests",
+    "30 ingestion, JWT authentication, role/CSRF, direct URL and site-scope tests"
+  ],
+  "limitations": [
+    "No remote Cloudflare account or production quota measurements",
+    "No physical gateway, radio, flash or power testing",
+    "Trusted test JWKS is injected in local runtime; production JWKS retrieval is not exercised",
+    "Dashboard test origin uses localhost because Miniflare guards its own proxy Origin header"
+  ],
+  "source_sha256": {
+    "apps/gateway-api/src/index.ts": "0d8e7ef5a5af55a03c1372a86883e5287ed92cdb1b3717a17fd4d3863fed9ed5",
+    "apps/dashboard/worker/index.ts": "3600ccdf05891f4da05a568cb63f15a65c63bb60de38d2e0baaff832a10f28fb",
+    "packages/backend/configuration.ts": "d19767699b117033cfede5e2b103ba0076fcaca0bc08303dc4561217b3b92b88",
+    "packages/backend/enrollment.ts": "772ce2856c82942b417840a059bc1dfeab9764d4728792c64d985f288aff9acb",
+    "packages/contracts/index.ts": "d5ef3b703d1b52c742a81914014eb94ef2852d1f34f53cffdcc2b948ce955b0d",
+    "migrations/0002_provisioning.sql": "ebdf37b2dd653ba19c2be7f842cfa7e2e68940bc32d3842a5a65bca8a7485276",
+    "tests/backend.test.ts": "a696179098ae6d452c9118ab474234a4da9f64ebf68351ec865e0d8df13c268b",
+    "tests/backend-provisioning.test.ts": "f43ab659020981a7ef13bc197a55325a829fe97c457101242b547b815cc3c9ac"
+  },
+  "final_rerun": "Root reran all 47 tests after final backend and formatting changes; exit 0, no skips."
+}

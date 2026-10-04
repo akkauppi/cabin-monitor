@@ -1,0 +1,122 @@
+{
+  "status": "compiled_and_host_tested_not_hardware_tested",
+  "sdk_version": "v5.5.2",
+  "sdk_commit": "30aaf64524299d3bde422ca9a2848090d1bc5d0f",
+  "private_nvs_included": false,
+  "sdk_notice_files": 25,
+  "files": {
+    "bootloader/bootloader.bin": {
+      "bytes": 21056,
+      "sha256": "b7fa583897081d04a074d5ceb7e3371646e10dde9b922eee79a4b4cac9f1546c"
+    },
+    "partition_table/partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "5e4600d8a9787e2df9dcbda76ceccfae3ea4f8fe7b1289a278c6c7b6ff584073"
+    },
+    "ota_data_initial.bin": {
+      "bytes": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+    },
+    "cabin_monitor.bin": {
+      "bytes": 1126400,
+      "sha256": "7ac10d4776646ea5a4b2ea6008c2b7cd9edc83769f0284738f7e5999f4d9cfd7"
+    },
+    "flash_args": {
+      "bytes": 179,
+      "sha256": "6d1b1a5847cb1af072a3461c3f6dd687813009993bc7ef47d0d354b92021bd60"
+    },
+    "flasher_args.json": {
+      "bytes": 1059,
+      "sha256": "ab2811543704075591eaa58840a6923283859d648883b70d53b83add6ba46eeb"
+    }
+  },
+  "validation": "Packaging does not run firmware or tests. See CI and docs/evidence/firmware-build.json.",
+  "validation_date": "2026-10-03",
+  "firmware_version": "0.2.0-preview",
+  "target": "esp32s3",
+  "flash_bytes": 16777216,
+  "app_slot_bytes": 3145728,
+  "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20251107) 14.2.0",
+  "default_cloud_interval_seconds": 300,
+  "supported_cloud_interval_seconds": [60, 300],
+  "durable_journal": true,
+  "journal_capacity_records": 22716,
+  "journal_capacity_test_retained_records": 21600,
+  "setup_ap_implemented": true,
+  "setup_ap_physical_validation": "pending",
+  "ota_implemented": false,
+  "commands": [
+    {
+      "command": "sh /tmp/cabin-build.sh build",
+      "result": "PASS",
+      "details": "Helper exports pinned ESP-IDF, Xtensa and Python tools and runs idf.py build. Integrated storage, RTC, setup, ACK and configuration modules compile for ESP32-S3. Final build emitted no compiler warnings."
+    },
+    {
+      "command": "sh firmware/tests/run.sh",
+      "result": "PASS",
+      "details": "Core RAWv2, RTC/time models, exhaustive journal cuts/capacity, actual storage actor selection. GCC warnings-as-errors and ASan/UBSan; LeakSanitizer disabled under ptrace. Updated actor empty-window regression separately rerun successfully; see m2-journal.json."
+    },
+    {
+      "command": "IDF_PATH=/tmp/cabin-sdk/esp-idf-v5.5.2 sh firmware/tests/setup.sh",
+      "result": "PASS",
+      "details": "Real form/config/NVS cache functions and SDK cJSON under modeled NVS; inputs, identities, versions, saved recovery proof, commit errors, deep JSON and five-sensor bounds. No real AP or NVS flash test."
+    },
+    {
+      "command": "IDF_PATH=/tmp/cabin-sdk/esp-idf-v5.5.2 sh firmware/tests/ack.sh",
+      "result": "PASS",
+      "details": "Bounded actual C parser, mixed permanent/retryable/quota outcomes, duplicate handles, contradictions and missing outcomes; ASan/UBSan."
+    },
+    {
+      "command": "IDF_PATH=/tmp/cabin-sdk/esp-idf-v5.5.2 sh firmware/tests/wire.sh",
+      "result": "PASS",
+      "details": "Actual binary journal codec roundtrip, C JSON serializer and shared TS schema; both window profiles, empty/measured and all clock quality values."
+    },
+    {
+      "command": "python3 firmware/tools/package_preview.py --build-dir firmware/build --sdk-root /tmp/cabin-sdk/esp-idf-v5.5.2 --output .local/firmware-preview-m2",
+      "result": "PASS",
+      "details": "25 SDK plus four project/vendor notices retained. Independent second packaging run byte-identical; all six SHA256SUMS entries verified. No private NVS or queue image."
+    }
+  ],
+  "limitations": [
+    "No board flashed or physically tested; compilation and modeled flash/RTC/NVS do not validate real hardware behavior",
+    "Radio coexistence, AP interface binding/phone setup, RLCD output, RTC backup, ADC, power loss/recovery, endurance, stack high-water marks and soak remain pending",
+    "Open windows plus up to 21 completed observations awaiting flash are volatile; pending loss count can be lost if flash is unavailable at reset",
+    "Unknown nonblank/corrupt journal fails closed without autoformat; physical owner recovery required",
+    "No credential encryption, automatic eFuse changes, signed OTA, history UI, floor-plan UI or cloud notification/retention implementation"
+  ],
+  "archive": {
+    "path": ".local/firmware-preview-m2/cabin-monitor-0.2.0-preview.zip",
+    "bytes": 891627,
+    "sha256": "55e579ca5cd46f86b1e355f128e1070a531fc4619e64ecd28e3eafa2a2a8e696",
+    "private_nvs_included": false
+  },
+  "build_log_sha256": "71fcef7b6909bd557d0d213b20b8c4637e7d43661c29f4ecc55c4935dca2f801",
+  "source_sha256": {
+    "firmware/components/cabin_board/board.c": "9d2cb1f10092e0bf40727654223d43de310b3d16d351eb2e6bfb4e5dea952479",
+    "firmware/components/cabin_board/include/cabin_board.h": "b599b1e61b5e3b93bba44f7a6b85869ab29c999d8c6042744be91c42dce1bad4",
+    "firmware/components/cabin_board/include/cabin_rtc.h": "6af6e990524f6fa95993f6db3634f3211346d430122f598e49ebd077bc735b5c",
+    "firmware/components/cabin_board/rtc.c": "328901c5737b1b79c335182ffd6ef2759514c0f04f2b4376597855d8820558ff",
+    "firmware/components/cabin_core/cabin_core.c": "e1e297ba99a21a455274183df95d5ecc5833e9634276cb3af2bca49fb8d61c88",
+    "firmware/components/cabin_core/include/cabin_core.h": "3824d2da5ffe9ffa9784672139010d40a29ef68d742366826e2604409974891e",
+    "firmware/components/cabin_journal/cabin_journal.c": "e63dc0d2765af8f213715c2d51d0c37f4219e7a64c55633f1200b249fabace15",
+    "firmware/components/cabin_journal/include/cabin_journal.h": "df650aee7bf869737c02bba9e15a6584b34e96c01014247930911368ac9adf26",
+    "firmware/components/cabin_journal/partition.c": "6c8fc1c80ba4ef5d7625ea4c1c1e92d916d5555470ec20e53daa8559f6bd9604",
+    "firmware/components/cabin_record/include/cabin_record.h": "f56eca7d40dab9cfe677be8fd4f45118ba84bb2e27ab03f6a9566a7e3fc0902d",
+    "firmware/components/cabin_record/record.c": "fcd6726650d87af44eb1a2725be1591ca796ed43ab0752cc6c9f4771282d9464",
+    "firmware/components/cabin_time/cabin_time.c": "a48dabb1f238990507041fd134178c34769fb2b018d1e5b879d2960870268bdb",
+    "firmware/components/cabin_time/include/cabin_time.h": "28d6d56c06d0b280c51d1369171f7e12a5f7f96200d673071e28a6a01331be42",
+    "firmware/main/ack.c": "51d208d34419a2f5b1e1f046ffbfb1734cd6214af71aa35e6871e5895a2569fe",
+    "firmware/main/ack.h": "8277878d709c55e4f969816e6f935d77b9e96d70fe140537b749eafc23fc3d77",
+    "firmware/main/config.c": "12fce802706caed12113b046c2eb312079d37d86134e65a3523ea74b37bb2065",
+    "firmware/main/config.h": "7733b1ad5ada53dfde2cc32be0b7e3ff9f752774b4f0995bf1fee68e7a3c1418",
+    "firmware/main/json_guard.h": "b41e681c98fbc9418568bed4534dcfc6e583b7ab815a4769eb44e6a977208297",
+    "firmware/main/main.c": "d1e30810b44b003c5622d0c0d08ee5d24909577d74ac66d40845bd0678be91bc",
+    "firmware/main/setup.c": "20e3251f1d2470ff4abec6c3673cf7a90831cead05a6486dbf76fab9c52b80b1",
+    "firmware/main/setup.h": "07777a346c05de75bfb81aec00c320842cf9fba53811ca742c5c56d0a9b6392d",
+    "firmware/main/setup_form.c": "21b1080f57468b0006e8a26c026dfe01b5a6758047e2b4006388dd5be4a15281",
+    "firmware/main/storage.c": "cf960293b3d457e6bcc44108603bc73ea19adc3091c56f438fe2c87371de03d0",
+    "firmware/main/storage.h": "c083dadd476f0e0b2d1241d3f0320f803e3afa258c4d0e217b128de09e2a2ab5",
+    "firmware/main/wire.c": "043b3c4692592f6a3a950a37a50565787c8c9e78f219f2b2f04948cdecdc6563",
+    "firmware/main/wire.h": "fef0e64842fd00d6e2fd85fdabb796783df964882132451c3391c87d6359e65d"
+  }
+}

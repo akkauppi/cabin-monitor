@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "version": 3,
+  "gateway_id": "gateway-demo",
+  "site_id": "site-demo",
+  "measurement_interval_seconds": 300,
+  "upload_interval_seconds": 300,
+  "stale_after_seconds": 300,
+  "sensors": [
+    {
+      "sensor_id": "CBB8334C884F",
+      "name": "Living room",
+      "display_order": 0,
+      "low_temperature_c": null,
+      "high_temperature_c": null,
+      "high_humidity_pct": null
+    }
+  ]
+}

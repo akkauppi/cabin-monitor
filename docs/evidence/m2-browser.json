@@ -1,0 +1,38 @@
+{
+  "tested_date_local": "2026-10-03",
+  "environment": "Playwright 1.63.0; Chromium headless shell1243 (153.0.8010.12); local real gateway/dashboard Workers and D1; synthetic test JWT identities",
+  "command": "npm run test:e2e -- --config .local/playwright.config.ts",
+  "configuration_override": "Ignored local config imports the committed Playwright config and selects existing /tmp/cabin-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell; no test behavior or production authentication overrides",
+  "exit_code": 0,
+  "tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "duration_seconds": 10.1,
+  "coverage": [
+    "Five synthetic readings persisted by actual gateway API and shown with fresh/stale states",
+    "Viewer permission and same-origin machine/human route separation",
+    "Owner edits four sensors, warning threshold and 60/300-second profiles; committed D1 values verified",
+    "Conflicting owner versions preserve unsaved edits and permit explicit reload",
+    "Mobile viewport390x844 has no horizontal overflow",
+    "Failed refresh preserves saved readings with visible stale-view warning",
+    "Family view reports the selected one-minute profile after an owner change"
+  ],
+  "private_local_screenshots": [
+    ".local/dashboard-desktop.png",
+    ".local/dashboard-mobile.png",
+    ".local/dashboard-admin-mobile.png"
+  ],
+  "limitations": [
+    "No physical sensors, ESP32, LCD, cloud deployment or real Access login tested",
+    "History charts, floorplan markers and notifications remain future milestones"
+  ],
+  "source_sha256": {
+    "apps/dashboard/src/App.svelte": "bbb021a9357a905eefcf31477fee5ed8162b8b4ecd5e4e4a445dc47574db3a34",
+    "apps/dashboard/src/GatewayConfiguration.svelte": "3586e68208931e75364c19b34e4d1f780eb05601e5e4eaed437088dc89464c9f",
+    "apps/dashboard/src/style.css": "914082c33eb52b68e4ff506d5963cd31e9c8654c6bb95dc1da045b4f45d5bab6",
+    "apps/dashboard/worker/index.ts": "3600ccdf05891f4da05a568cb63f15a65c63bb60de38d2e0baaff832a10f28fb",
+    "tests/browser/dashboard.spec.ts": "f18049ca22cf88a5a61c51680ef169e107fbf831e2575b5dd465e8ac51a3c3fd",
+    "tools/dev.ts": "75d4375e68ff2f74f6f0e2156b35bd1ad207bec4126d2689b713b0bf0268eda2",
+    "packages/backend/data.ts": "08ed4f010c7588a64ed8208b78c8c3b684686e20f7e15e9f7afa29c8ddf6f3a3"
+  }
+}
