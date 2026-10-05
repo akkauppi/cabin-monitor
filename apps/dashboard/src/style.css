@@ -582,6 +582,26 @@ h3 {
   stroke-width: 2.5;
   stroke-linejoin: miter;
 }
+.chart-summary {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chart-summary span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.chart-band {
+  fill: var(--series-color);
+  fill-opacity: 0.1;
+  stroke: var(--series-color);
+  stroke-opacity: 0.25;
+  stroke-width: 0.7;
+  stroke-linejoin: miter;
+}
+.chart-partial {
+  opacity: 0.45;
+}
 .chart-range {
   stroke: var(--series-color, var(--muted));
   stroke-width: 3;

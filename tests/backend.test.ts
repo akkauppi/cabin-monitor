@@ -992,6 +992,8 @@ test('history preserves weighted means and extremes, excludes unknown time and e
     `sensor=${id}&from=0&to=${base}`,
     `sensor=${id}&from=${base}&from=${base}&to=${base + 100}`,
     `sensor=1 OR 1=1&from=${base}&to=${base + 100}`,
+    `sensor=${id}&from=${base}&to=${base + 100}&resolution=week`,
+    `sensor=${id}&from=${base}&to=${base + 100}&resolution=day&resolution=day`,
   ])
     await assert.rejects(
       () =>
@@ -1299,15 +1301,16 @@ test('durable hour/day summaries preserve weighted extremes, retries, late data 
       db.prepare(`DELETE FROM ${t}`),
     ),
   );
-  for (const [days, resolution] of [
-    [30, 'hour'],
-    [365, 'day'],
+  for (const [days, resolution, option] of [
+    [30, 'hour', ''],
+    [30, 'day', '&resolution=day'],
+    [365, 'day', ''],
   ] as const) {
     const result = await getHistory(
       db,
       'site-demo',
       new URL(
-        `https://localhost/api/history?sensor=${id}&from=${now - days * 86400}&to=${now}`,
+        `https://localhost/api/history?sensor=${id}&from=${now - days * 86400}&to=${now}${option}`,
       ),
     );
     assert.equal(result.resolution, resolution);

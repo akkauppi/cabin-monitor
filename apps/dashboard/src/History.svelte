@@ -32,7 +32,13 @@
   let loadedKey = '';
   let controller: AbortController | undefined;
   let generation = 0;
-  let chartWidth = $state(640);
+  let chartRect = $state<DOMRectReadOnly>();
+  const chartWidth = $derived(chartRect?.width ?? 640);
+  // Prefer calendar-day summaries once hourly curves crowd the available plot.
+  const daily = $derived(
+    hours >= 336 || (hours > 24 && hours > Math.max(180, chartWidth - 86) / 2),
+  );
+  let loadedDaily = false;
   const chartRight = $derived(chartWidth - 28);
   const plotWidth = $derived(chartWidth - 86);
   const currentTime = () => serverTime ?? Math.floor(Date.now() / 1000);
@@ -42,12 +48,14 @@
   );
   const source = $derived(histories[0]);
   const from = $derived(source?.from ?? end - hours * 3600);
-  const to = $derived(source?.to ?? end);
+  const to = $derived(Math.min(source?.to ?? end, currentTime() + 1));
   const times = $derived(
     [...new Set(histories.flatMap((h) => h.points.map((p) => p.at)))].sort(
       (a, b) => a - b,
     ),
   );
+  const envelope = $derived(source?.resolution === 'day');
+  const showMarkers = $derived(!envelope && times.length <= plotWidth / 12);
   const chosenAt = $derived(times[Math.min(selected, times.length - 1)]);
   const lowKey = $derived(
     `${metric}_min` as 'temperature_min' | 'humidity_min',
@@ -66,7 +74,39 @@
   const windowEndKey = $derived(
     `${metric}_window_end` as 'temperature_window_end' | 'humidity_window_end',
   );
-  const pointAt = (point: HistoryPoint) => point[observedKey] ?? point.at;
+  const pointAt = (point: HistoryPoint) =>
+    source?.resolution === 'detail'
+      ? (point[observedKey] ?? point.at)
+      : (point.at + Math.min(point.until, currentTime() + 1)) / 2;
+  const partial = (point: HistoryPoint) => point.until > currentTime();
+  // Stepped bands retain each period's true extrema, without smoothing them
+  // into invented intermediate values. Missing periods remain separate polygons.
+  function band(points: HistoryPoint[]) {
+    const runs: HistoryPoint[][] = [];
+    for (const point of points) {
+      if (point[lowKey] == null || point[highKey] == null) {
+        runs.push([]);
+        continue;
+      }
+      const previous = runs.at(-1)?.at(-1);
+      if (!previous || point.at > previous.until) runs.push([]);
+      runs.at(-1)!.push(point);
+    }
+    return runs
+      .filter((run) => run.length)
+      .map((run) => {
+        const edge = (p: HistoryPoint, key: typeof lowKey | typeof highKey) =>
+          `${x(p.at)},${y(p[key]!)} L${x(Math.min(p.until, currentTime() + 1))},${y(p[key]!)}`;
+        return `M${run.map((p) => edge(p, highKey)).join(' L')} L${[...run]
+          .reverse()
+          .map(
+            (p) =>
+              `${x(Math.min(p.until, currentTime() + 1))},${y(p[lowKey]!)} L${x(p.at)},${y(p[lowKey]!)}`,
+          )
+          .join(' L')} Z`;
+      })
+      .join(' ');
+  }
   const series = $derived(
     histories.map((data) => ({
       ...data,
@@ -141,7 +181,7 @@
     const numbers = histories
       .flatMap((h) => h.points.flatMap((p) => [p[lowKey], p[highKey]]))
       .filter((v): v is number => v !== null && Number.isFinite(v));
-    if (!numbers.length) return { min: 0, max: 1 };
+    if (!numbers.length) return { min: 0, max: 1, step: 0.25 };
     // Keep the freezing reference visible on the common temperature scale.
     if (metric === 'temperature') numbers.push(0);
     const min = Math.min(...numbers),
@@ -150,8 +190,22 @@
       (max - min) * 0.1,
       metric === 'temperature' ? 0.5 : 1,
     );
-    return { min: min - padding, max: max + padding };
+    const target = (max - min + 2 * padding) / 4;
+    const magnitude = 10 ** Math.floor(Math.log10(target));
+    const step =
+      [1, 2, 5, 10].find((n) => n * magnitude >= target)! * magnitude;
+    return {
+      min: Math.floor((min - padding) / step) * step,
+      max: Math.ceil((max + padding) / step) * step,
+      step,
+    };
   });
+  const ticks = $derived(
+    Array.from(
+      { length: Math.round((bounds.max - bounds.min) / bounds.step) + 1 },
+      (_, i) => bounds.min + i * bounds.step,
+    ),
+  );
   const x = (at: number) =>
     58 + ((Math.min(to, Math.max(from, at)) - from) / (to - from)) * plotWidth;
   const y = (n: number) =>
@@ -174,7 +228,11 @@
             minute: '2-digit',
             timeZoneName: 'shortOffset',
           } as const)
-        : ({ day: 'numeric', month: 'numeric', year: 'numeric' } as const)),
+        : ({
+            day: 'numeric',
+            month: 'numeric',
+            ...(hours >= 8760 ? { year: 'numeric' } : {}),
+          } as const)),
     }).format(at * 1000);
   }
   function path(points: HistoryPoint[]) {
@@ -203,6 +261,7 @@
     return result;
   }
   async function load(background = false) {
+    loadedDaily = daily;
     const revision = ++generation;
     controller?.abort();
     loadedKey = updateKey;
@@ -223,7 +282,7 @@
       const results = await Promise.allSettled(
         ids.map(async (id) => {
           const response = await fetch(
-            `/api/history?sensor=${id}&from=${start}&to=${finish}`,
+            `/api/history?sensor=${id}&from=${start}&to=${finish}${daily ? '&resolution=day' : ''}`,
             {
               cache: 'no-store',
               credentials: 'same-origin',
@@ -279,6 +338,14 @@
     const latest = currentTime() + 1;
     end = Math.min(latest, end + direction * hours * 3600);
     followingLatest = end >= latest;
+    void load();
+  }
+  function zoomDay() {
+    const start = chosenFrom;
+    end = Math.min(currentTime() + 1, chosenUntil);
+    // A Finnish calendar day may contain 23 or 25 hours. Keep its exact bounds.
+    hours = (end - start) / 3600;
+    followingLatest = end >= currentTime() + 1;
     void load();
   }
   function goToNow() {
@@ -359,9 +426,20 @@
         }
       });
   });
+  $effect(() => {
+    const requested = daily;
+    if (ready)
+      untrack(() => {
+        if (requested !== loadedDaily) void load(true);
+      });
+  });
 </script>
 
-<section class="history-section" aria-labelledby="history-heading">
+<section
+  class="history-section"
+  aria-labelledby="history-heading"
+  bind:contentRect={chartRect}
+>
   <div class="section-label">
     <h2 id="history-heading">Historia</h2>
     {#if !compact}<span>Vertaa ulko- ja sisälämpötiloja</span>{/if}
@@ -442,7 +520,13 @@
     </p>
   {:else if busy}<p role="status">Ladataan historiaa…</p>
   {:else if times.length}
-    <div class="history-chart" bind:clientWidth={chartWidth}>
+    <div class="history-chart">
+      {#if envelope}<p class="chart-summary">
+          Vuorokausikeskiarvo <span
+            >· alin–ylin{' '}{#if source?.points.some(partial)}
+              · tänään kesken{/if}</span
+          >
+        </p>{/if}
       <svg
         viewBox={`0 0 ${chartWidth} 270`}
         role="img"
@@ -450,8 +534,7 @@
         onpointermove={inspect}
         onpointerdown={inspect}
       >
-        {#each [0, 1, 2, 3, 4] as tick}
-          {@const n = bounds.min + ((bounds.max - bounds.min) * tick) / 4}
+        {#each ticks as n}
           <line
             x1="58"
             x2={chartRight}
@@ -483,8 +566,18 @@
             class={`history-series ${entry.color}`}
             data-sensor-id={entry.sensor.id}
           >
+            {#if envelope}
+              <path
+                d={band(entry.points.filter((p) => !partial(p)))}
+                class="chart-band"
+              />
+              <path
+                d={band(entry.points.filter(partial))}
+                class="chart-band chart-partial"
+              />
+            {/if}
             {#each entry.points as p}
-              {#if p[lowKey] !== null && p[highKey] !== null}
+              {#if !envelope && p[lowKey] !== null && p[highKey] !== null}
                 <line
                   x1={x(pointAt(p))}
                   x2={x(pointAt(p))}
@@ -493,11 +586,12 @@
                   class="chart-range"
                 />
               {/if}
-              {#if p[metric] !== null}<path
+              {#if (showMarkers || partial(p)) && p[metric] !== null}<path
                   d={symbol(entry.marker, 2.2)}
                   transform={`translate(${x(pointAt(p))} ${y(p[metric]!)})`}
                   data-at={pointAt(p)}
                   class="chart-point"
+                  class:chart-partial={envelope && partial(p)}
                 />{/if}
             {/each}
             <path d={path(entry.points)} class="chart-line" />
@@ -520,6 +614,15 @@
                 class={`chart-dot ${entry.color}`}
               />
             {/if}
+          {/each}
+        {/if}
+        {#if chartWidth >= 500}
+          {#each Array.from({ length: Math.max(0, Math.floor(plotWidth / 140) - 1) }, (_, i) => i + 1) as tick}
+            {@const at =
+              from + ((to - from) * tick) / Math.floor(plotWidth / 140)}
+            <text x={x(at)} y="255" text-anchor="middle" class="chart-label"
+              >{axisTime(at)}</text
+            >
           {/each}
         {/if}
         <text x="58" y="255" class="chart-label">{axisTime(from)}</text>
@@ -558,6 +661,9 @@
               </h3>
               {#if point && point[metric] !== null}
                 <strong>{value(point[metric])} {unit}</strong>
+                {#if source?.resolution !== 'detail' && partial(point)}<span
+                    >Kuluva jakso · kesken</span
+                  >{/if}
                 <span
                   >Jakson alin {value(point[lowKey])} · ylin {value(
                     point[highKey],
@@ -575,6 +681,8 @@
           {/each}
         </div>
       </div>
+      {#if envelope}<button onclick={zoomDay}>Näytä päivän mittaukset</button
+        >{/if}
       <label class="history-scrubber"
         >Selaa mittauksia
         <input
@@ -597,12 +705,12 @@
       <p class="field-help">
         Kosketa kuvaajaa tai siirrä liukusäädintä. Kaikilla antureilla on sama
         aika- ja arvoasteikko. Viivat näyttävät näytteillä painotetut keskiarvot
-        ja vaaleat pystyviivat pienimmät ja suurimmat arvot. Katkos tarkoittaa
-        puuttuvaa tietoa.
+        ja {envelope ? 'varjostus' : 'vaaleat pystyviivat'} pienimmät ja suurimmat
+        arvot. Varjostus kuvaa havaittua vaihtelua. Katkos tarkoittaa puuttuvaa tietoa.
         {#if followingLatest}Kuvaaja päivittyy uusien mittausten mukana.{/if}
         {#if source?.resolution === 'detail'}Viiva päättyy viimeisimpään
           saapuneeseen havaintoon.{/if}
-        {#if source?.resolution === 'day'}Tarkkuus: vuorokausi (mökin
+        {#if source?.resolution === 'day'}Tarkkuus: vuorokausi (sivuston
           paikallista aikaa).
         {:else}Tarkkuus: {(source?.bucket_seconds ?? 300) / 60} min.{/if}
         {#if source?.resolution !== 'detail'}Kuluva tunti tai vuorokausi

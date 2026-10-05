@@ -75,6 +75,16 @@ findings. Native image processing and the existing license checks passed. See
 [family UI and dependency evidence](docs/evidence/family-ui-security-20261005.json)
 and the [dependency review record](docs/source-lock.md).
 
+## Local graph update, not deployed
+
+The 5 October working tree adds a responsive 30-day daily-mean/min–max envelope
+shared by owner and family views. Clean value ticks, width-aware date labels,
+faint incomplete-day shading and day inspection reduce clutter while retaining
+extremes, gaps and multiple sensors. A narrow week view also selects daily
+summaries. The running deployment above is unchanged. See
+[history behavior](docs/history-storage.md) and
+[local validation](docs/validation.md#responsive-month-chart-5-october-2026).
+
 ## Verification completed
 
 | Check                      | Result and scope                                                                                                                                          |

@@ -50,10 +50,18 @@ eri puolille. Viiva päättyy viimeisimpään saapuneeseen havaintoon. Oikeaan
 reunaan voi jäädä tilaa seuraavaa, yleensä viiden minuutin välein tulevaa
 lähetystä odottaessa; viivaa ei jatketa keksityillä mittauksilla.
 
-Viiva on näytemäärillä painotettu keskiarvo, ja vaaleat pystyviivat näyttävät
-pienimmän ja suurimman arvon. Tarkkuus on enintään vuorokauden näkymässä viisi
-minuuttia, viikkonäkymässä puoli tuntia, kuukausinäkymässä tunti ja
-vuosinäkymässä vuorokausi. Tunti- ja vuorokausiyhteenvedot tallennetaan pysyvästi:
+Viiva on näytemäärillä painotettu keskiarvo. **30 vrk**- ja vuosinäkymissä
+vaalea varjostus näyttää kunkin vuorokauden pienimmän ja suurimman arvon.
+Varjostus kuvaa havaittua vaihtelua. Kuluva päivä näkyy vaaleampana ja merkinnällä
+**tänään kesken**. Kosketa päivää ja valitse **Näytä päivän mittaukset**, kun
+haluat tarkastella sen säilytettyjä mittauksia lähempää.
+
+Tarkkuus on enintään vuorokauden näkymässä viisi minuuttia. Viikkonäkymä käyttää
+leveällä näytöllä puolen tunnin jaksoja ja kapealla näytöllä vuorokausia.
+Kuukausi- ja vuosinäkymät käyttävät vuorokausia. Lyhyissä näkymissä vaaleat
+pystyviivat näyttävät jakson pienimmän ja suurimman arvon. Päivämäärien ja
+pisteiden määrää vähennetään, kun näyttö on kapea. Poistettu tarkka historia
+näkyy säilytettyinä tunti- tai vuorokausiyhteenvetoina. Tunti- ja vuorokausiyhteenvedot tallennetaan pysyvästi:
 ne säilyttävät näytemäärät, summat sekä mitatut minimit ja maksimit. Vuorokausi
 vaihtuu mökin aikavyöhykkeen keskiyöllä; kesäaikapäivät voivat olla 23 tai 25
 tuntia. Kuluva tunti tai päivä täydentyy uusilla mittauksilla. Näytteettömiä

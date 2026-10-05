@@ -28,6 +28,12 @@ export async function getHistory(
     to > Math.floor(Date.now() / 1000) + 300
   )
     throw new HttpError(400, 'invalid_history_range');
+  const resolutions = url.searchParams.getAll('resolution');
+  if (
+    resolutions.length > 1 ||
+    (resolutions.length === 1 && resolutions[0] !== 'day')
+  )
+    throw new HttpError(400, 'invalid_history_range');
   const sensor = await db
     .prepare(
       'SELECT s.id,s.name,z.timezone FROM sensors s JOIN sites z ON z.id=s.site_id WHERE s.id=? AND s.site_id=? AND s.enabled=1',
@@ -47,7 +53,7 @@ export async function getHistory(
   // Old short-range requests still show retained history after detail/hourly
   // cleanup. Use one common resolution throughout the requested interval.
   const bucket = Math.max(
-    requestedBucket,
+    resolutions[0] === 'day' ? 86400 : requestedBucket,
     from < policy.hourlyBefore
       ? 86400
       : from < policy.detailBefore

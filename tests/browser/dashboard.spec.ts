@@ -490,7 +490,7 @@ test('Finnish family link shows explorable history without sign-in and owner can
     await family.getByRole('button', { name: '7 vrk', exact: true }).click();
     await family.locator('.chart-help > summary').click();
     await expect(
-      family.getByText('Tarkkuus: 30 min.', { exact: false }),
+      family.getByText('Tarkkuus: vuorokausi', { exact: false }),
     ).toBeVisible();
     await family
       .getByRole('button', { name: 'Edellinen ajanjakso', exact: true })

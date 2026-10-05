@@ -64,9 +64,32 @@ cannot contribute to dated summaries.
 The dashboard compares up to five selected sensors with common axes and one
 shared inspection interval. Missing readings remain absent; another sensor's
 nearest timestamp is never substituted. Selection is stored only in the browser.
-Hourly/daily summaries are visible in the 30-day/year views; shorter views use
-detail. Previous/next navigation can explore earlier months or years. History
-queries remain site-scoped, accept at most 366 days and return at most 746 points.
+The 30-day view requests local-calendar daily summaries: a weighted mean line
+and faint stepped min–max envelope. Each step covers the saved period; missing
+periods split both the line and envelope. The current day has lighter shading,
+a visible incomplete-day label and an inspection note. The current plotting
+range ends at server time, rather than extending into the rest of today. Historical ranges
+retain the API's complete calendar-period bounds.
+Summary means are positioned in the middle of their displayed period; detail
+continues to use actual observation timestamps. Shading describes observed
+variation, not confidence intervals or continuous sample coverage.
+
+Resolution responds to the measured chart container width. Views of at least
+14 days use daily summaries; views longer than 24 hours also request days when
+hourly periods would have less than two pixels each (a 180-pixel minimum plot
+budget). Thus the week switches to days on a phone and returns to the server's
+normal detail buckets on a wide display. Resizing across this threshold reloads
+the same requested range. Point markers and intermediate date labels are omitted
+when crowded; mean lines, extrema, gaps and shared inspection remain available.
+**Näytä päivän mittaukset** opens the selected day's exact calendar bounds,
+including 23-/25-hour DST days and the elapsed portion of today. The API's
+retention fallback still applies; deleted detail cannot be recovered.
+
+The optional `resolution=day` history query selects stored daily summaries;
+unsupported or repeated resolution parameters return 400. Queries without it
+retain the existing automatic resolution. The year view continues to use daily
+summaries; weekly/multi-year aggregation is future work. Previous/next navigation
+can explore earlier months or years. History queries remain site-scoped, accept at most 366 days and return at most 746 points.
 Stored-summary ranges expand to whole hours/local days and return their actual
 bounds. The current unfinished hour/day continues to accumulate measurements.
 

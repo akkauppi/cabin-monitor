@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-10-05T16:10:29.052335+00:00",
+  "base_commit": "3d4d4266737e134219ae7950c17e13fa1fd996ce",
+  "state": "local working tree; not deployed",
+  "environment": {
+    "node": "24.15.0",
+    "browser": "Playwright Chromium 153.0.8010.12",
+    "data": "synthetic local Workers/D1 and routed 30-day browser fixtures",
+    "widths_px": [360, 768, 1280],
+    "views": ["owner", "family"],
+    "sensor_comparisons": [2, 5]
+  },
+  "source_sha256": {
+    "apps/dashboard/src/History.svelte": "3152fdbcaccd6f9166d62354e8ebc35c894f7c0243b10670e941913445174e3a",
+    "apps/dashboard/src/style.css": "c91886bc35105489930ca1504961f7215caf3f497429b6538464c1ff2f89dd12",
+    "packages/backend/history.ts": "19e88820b9beec917907ddbd219eefd68bc4e4ad504a28dc8f5446d1619957e6"
+  },
+  "checks": [
+    {
+      "command": "npm test",
+      "result": "71 passed; saved weighted daily means/extrema, invalid/repeated resolution rejection, existing auth/retention/DST regressions"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "zero errors or warnings"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed"
+    },
+    {
+      "command": "npx playwright test",
+      "result": "17 passed; one older phone-week assertion expected 30-minute detail and was updated to the new daily resolution"
+    },
+    {
+      "command": "npx playwright test tests/browser/dashboard.spec.ts tests/browser/history-envelope.spec.ts --grep 'Finnish family link|calendar-day inspection'",
+      "result": "2 passed; corrected family case and new DST day drill-down"
+    },
+    {
+      "command": "npx playwright test tests/browser/history-envelope.spec.ts tests/browser/history-live.spec.ts",
+      "result": "5 passed after final time-bound adjustment; responsive month views, DST bounds, existing live-history following"
+    }
+  ],
+  "visual_review": {
+    "artifacts": "ignored .local/history-30-day-{owner,family}-{360,768,1280,five-sensors}.png",
+    "reviewed": "month comparisons on phone and desktop; stepped envelopes, readable tick intervals, gaps and low-opacity multi-sensor overlap"
+  },
+  "limits": [
+    "Month data are synthetic; the field test has not run for 30 days.",
+    "No deployment, migration, remote database mutation, firmware update or bridge restart.",
+    "Year views remain daily; weekly aggregation is not implemented.",
+    "Min/max envelopes show observed variation, not confidence intervals or guaranteed uninterrupted sample coverage.",
+    "Browser tests do not replace physical Android verification."
+  ]
+}

@@ -2,6 +2,30 @@
 
 Updated **5 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
 
+## Responsive month chart, 5 October 2026
+
+Local source now requests stored daily summaries for the 30-day view and draws
+weighted means over faint stepped min–max envelopes. Missing days break both
+shapes; unfinished days are lighter and marked incomplete. Value ticks use clean
+intervals, dense point markers are omitted and date-label density follows the
+measured plot width. The week uses days on narrow plots and the existing detail
+resolution on wide plots. Day inspection requests actual calendar bounds rather
+than assuming every day is 24 hours.
+
+The local Chromium harness renders synthetic 30-day outside/inside histories
+at 360, 768 and 1280 pixels for owner and family access. Screenshots were reviewed
+for two-sensor comparison and five-sensor overlap; they remain ignored under
+`.local/history-30-day-*.png`. Regression checks cover gaps, incomplete periods,
+inspection, width changes, day query bounds and 23-/25-hour DST days. Backend
+coverage proves `resolution=day` reads saved sums/counts and extrema after source
+observations are deleted; invalid/repeated resolution parameters are rejected.
+
+The dated [local evidence](evidence/history-envelope-20261005.json) records
+executed checks and their scope. These are simulated month-long histories,
+not a month of field data. No deployment, remote database mutation, migration,
+firmware update or bridge restart was performed. Year views still use daily
+summaries; weekly aggregation remains future work.
+
 ## Family view and dependency maintenance, 5 October 2026
 
 The family view removes repeated healthy labels, duplicate headings and the
