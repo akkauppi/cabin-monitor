@@ -1,0 +1,57 @@
+{
+  "checked_at": "2026-10-05T16:52:54.555Z",
+  "result": "pass",
+  "sensor_count": 4,
+  "daily_point_counts": [2, 2, 2, 2],
+  "means_within_recorded_extrema": true,
+  "family_identity_hidden": true,
+  "viewports": [
+    {
+      "width": 360,
+      "no_overflow": true,
+      "daily_bands": true,
+      "inspection": true
+    },
+    {
+      "width": 768,
+      "no_overflow": true,
+      "daily_bands": true,
+      "inspection": true
+    },
+    {
+      "width": 1280,
+      "no_overflow": true,
+      "daily_bands": true,
+      "inspection": true
+    }
+  ],
+  "day_drilldown": true,
+  "private_responses": [
+    {
+      "path": "/",
+      "status": 302
+    },
+    {
+      "path": "/api/current",
+      "status": 302
+    },
+    {
+      "path": "/api/me",
+      "status": 302
+    },
+    {
+      "path": "/assets/index-BPEjJlvI.js",
+      "status": 302
+    }
+  ],
+  "family_owner_api_status": 404,
+  "browser_errors": [],
+  "limitation": "Live retained history is shorter than 30 days; synthetic full-month views were tested locally.",
+  "source_commit": "25df12c470ba60cbbd15d3f3a634ce4213037053",
+  "deployments": {
+    "owner": "a59183f4-d3c7-4eec-976f-826c9093a5c9",
+    "family": "3d115ed3-6aae-4464-ab2b-a98ad34ac7c6"
+  },
+  "wrangler_version": "4.116.0",
+  "scope": "Owner and family Workers/assets only; no gateway deployment, database migration or mutation, firmware update or device restart."
+}

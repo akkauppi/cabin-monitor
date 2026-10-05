@@ -75,15 +75,20 @@ findings. Native image processing and the existing license checks passed. See
 [family UI and dependency evidence](docs/evidence/family-ui-security-20261005.json)
 and the [dependency review record](docs/source-lock.md).
 
-## Local graph update, not deployed
+## Responsive month graph, 5 October 2026
 
-The 5 October working tree adds a responsive 30-day daily-mean/min–max envelope
+The 5 October deployment adds a responsive 30-day daily-mean/min–max envelope
 shared by owner and family views. Clean value ticks, width-aware date labels,
 faint incomplete-day shading and day inspection reduce clutter while retaining
 extremes, gaps and multiple sensors. A narrow week view also selects daily
-summaries. The running deployment above is unchanged. See
-[history behavior](docs/history-storage.md) and
-[local validation](docs/validation.md#responsive-month-chart-5-october-2026).
+summaries. Owner and family Workers were deployed at the owner's request and
+verified at **19:52 Europe/Helsinki**. All four sensors return daily summaries;
+live family checks at 360, 768 and 1280 pixels passed without overflow or browser
+errors. Day inspection works, and owner pages/APIs/assets still return an Access
+challenge. The bridge remains on 0.4.4; no gateway, schema or field-unit change
+was made. See [history behavior](docs/history-storage.md),
+[local validation](docs/validation.md#responsive-month-chart-5-october-2026) and
+[deployment evidence](docs/evidence/history-envelope-deployment-20261005.json).
 
 ## Verification completed
 

@@ -26,6 +26,18 @@ not a month of field data. No deployment, remote database mutation, migration,
 firmware update or bridge restart was performed. Year views still use daily
 summaries; weekly aggregation remains future work.
 
+The owner then explicitly requested commit, deployment and push. The owner and
+family Workers were deployed from source commit `25df12c` with pinned Wrangler
+4.116.0 and verified at 19:52 Europe/Helsinki. All four live sensors returned two
+daily periods with means inside their recorded extrema. Family chart rendering,
+inspection and day drill-down passed at 360, 768 and 1280 pixels with no overflow
+or browser errors. Anonymous owner `/`, `/api/current`, `/api/me` and the new
+JavaScript asset returned Access challenges; the family owner-health route
+returned 404. [Deployment evidence](evidence/history-envelope-deployment-20261005.json)
+records version IDs and sanitized checks. This did not deploy the gateway or
+change the database, firmware or unattended bridge. Authenticated owner rendering
+was covered locally; the live check verified its unauthenticated boundary.
+
 ## Family view and dependency maintenance, 5 October 2026
 
 The family view removes repeated healthy labels, duplicate headings and the
