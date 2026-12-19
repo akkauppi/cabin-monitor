@@ -2,6 +2,14 @@
 
 Updated **19 December 2026**. Each deployment snapshot describes the system on its verification date. Dated results are in [docs/evidence](docs/evidence/).
 
+## Dependency security update, 19 December 2026
+
+The shared validation library now uses Zod 4.6.7. The development tools also
+have security updates. Both full and production-only npm audits passed locally.
+Existing Workers need a separate deployment to pick up the runtime change.
+See the [dependency review](docs/source-lock.md) and
+[local results](docs/evidence/dependencies-20261219.json).
+
 ## Gateway D1 cleanup, 19 December 2026
 
 Scheduled cleanup now uses expiry indexes for both the key lookup and the

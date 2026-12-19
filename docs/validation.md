@@ -1,6 +1,15 @@
 # Validation ledger
 
-Updated **5 October 2026**. Evidence below distinguishes software models, local Workers/D1, exact-target compilation, physical faults and elapsed field operation. [Current status](../STATUS.md) is the concise readiness summary; [CONTRIBUTING.md](../CONTRIBUTING.md) lists reproducible commands. Never turn a test plan into a passing result.
+Updated **19 December 2026**. Each entry describes its test environment and
+the checks completed on that date. See [current status](../STATUS.md) for
+readiness and [CONTRIBUTING.md](../CONTRIBUTING.md) for commands.
+
+## Dependency security update, 19 December 2026
+
+A clean install passed both npm audits, the license check, type checking,
+all 73 application tests, all 19 browser tests and the production build.
+The [local validation record](evidence/dependencies-20261219.json) lists
+the versions, audit scope and checks. Deployment is a separate step.
 
 ## Responsive month chart, 5 October 2026
 

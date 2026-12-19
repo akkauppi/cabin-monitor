@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-19",
+  "base_commit": "ed1393d",
+  "environment": {
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "install": "npm ci",
+    "scope": "Local verification on the base commit plus dependency updates"
+  },
+  "changes": {
+    "runtime": {
+      "zod": "4.6.7"
+    },
+    "development": {
+      "vite": "8.3.8",
+      "miniflare_overrides": {
+        "undici": "7.30.5",
+        "sharp": "0.35.6",
+        "ws": "8.23.4"
+      },
+      "semver": "7.8.6"
+    }
+  },
+  "checks": {
+    "advisory_ranges": "Resolved versions fall outside the affected ranges for all 13 unique advisories in the Dependabot snapshot and all 19 in the npm audit of the base revision.",
+    "npm audit": {
+      "before_flagged_packages": 8,
+      "after_flagged_packages": 0
+    },
+    "npm audit --omit=dev": {
+      "before_flagged_packages": 1,
+      "after_flagged_packages": 0
+    },
+    "npm audit signatures": {
+      "verified_signatures": 94,
+      "verified_attestations": 52
+    },
+    "npm run licenses": {
+      "locked_entries": 177,
+      "development_only_exceptions": 26
+    },
+    "registry": "Verified the tarball URLs and integrity values of all 175 distinct package versions against npm registry metadata.",
+    "npm run typecheck": "pass",
+    "npm test": {
+      "passed": 73,
+      "failed": 0
+    },
+    "npm run build": "pass",
+    "npm run test:browser": {
+      "passed": 19,
+      "failed": 0
+    },
+    "npm run test:firmware": "pass",
+    "python3 tools/test_tools.py": "pass",
+    "python3 tools/test_s3_bench.py": "pass",
+    "python3 tools/capacity.py --days 1 --output .local/ci-capacity.json": "pass",
+    "smoke_tests": "Sharp PNG round trip with libvips 8.18.8, Undici HTTP request and ws WebSocket echo on loopback passed.",
+    "bundle_review": "esbuild and Vite output matched the build. Zod is present in the gateway and dashboard Workers and the browser assets shared by both views. The family Worker script excludes Zod. The five updated development packages contributed no code to these bundles."
+  },
+  "limits": "The audits reflect the advisories available on the review date. Local checks do not confirm a deployment or GitHub alert closure."
+}

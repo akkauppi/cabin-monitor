@@ -1,13 +1,12 @@
 # Source and dependency review record
 
-Source pins reviewed 2026-10-02; D1 limits/pricing, Workers limits and Access
-session duration rechecked 2026-10-04; selected npm security fixes reviewed
-2026-10-05. Other documentation retains its original review date; links are
-not a claim that Cloudflare's service is pinned. npm exact versions and integrity
-hashes are in `package.json` and `package-lock.json`. Installed package license
-metadata is audited by `npm run licenses`; actual license files must accompany
-redistributed dependencies. Hardware source commit and ESP-IDF version are in
-[hardware.md](hardware.md).
+Source pins were reviewed on 2 October 2026. D1 pricing, Workers limits and
+Access session duration were checked on 4 October. The latest npm security
+review was on 19 December. Each date applies only to the items reviewed.
+Exact versions and integrity hashes are in `package.json` and
+`package-lock.json`. Run `npm run licenses` to check package license metadata.
+Include the actual license files when redistributing dependencies. See
+[hardware.md](hardware.md) for the hardware source commit and ESP-IDF version.
 
 `tools/license-review.json` records exact version, tarball integrity and registry
 source for optional platform packages and the narrowly scoped build-tool license
@@ -20,19 +19,42 @@ Migrations 0005–0007 implement aggregation, retention and bounded diagnostics.
 [History storage](history-storage.md) and [unattended operation](unattended-test.md)
 record their current policy and measured evidence.
 
-The 5 October security update keeps Wrangler 4.116.0 and Miniflare
-4.20260730.0 pinned. Scoped npm overrides select Miniflare's **Undici 7.29.1**
+## npm security updates
+
+On 19 December 2026, the shared schemas moved to
+[Zod 4.6.7](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+The gateway and dashboard Workers bundle Zod, as do the browser assets
+shared by the dashboard and family views. Rebuild and deploy those outputs
+to update a running installation. The family Worker script itself excludes Zod.
+
+The dashboard build uses [Vite 8.3.8](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+The local development command runs the loopback proxy in `tools/dev.ts`.
+Wrangler 4.116.0 and Miniflare 4.20260730.0 remain pinned. Under Miniflare,
+npm overrides select [Undici 7.30.5](https://github.com/advisories/GHSA-2m5v-pch6-74hx),
+[Sharp 0.35.6](https://github.com/advisories/GHSA-wq5f-xc86-pv6w) and
+[ws 8.23.4](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+Sharp brings in [semver 7.8.6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+
+When upgrading Miniflare, check the installed versions with
+`npm ls undici sharp ws semver` and remove overrides as upstream versions
+include the fixes. Run both `npm audit` and `npm audit --omit=dev` to cover
+the toolchain and production dependencies. See the
+[local validation record](evidence/dependencies-20261219.json).
+
+### Earlier review
+
+The 5 October security update kept Wrangler 4.116.0 and Miniflare
+4.20260730.0 pinned. Scoped npm overrides selected Miniflare's **Undici 7.29.1**
 and **Sharp 0.35.4**, including Sharp's patched native image libraries. These
-versions address the three reported high-severity advisories:
+versions addressed the October advisories for
 [Undici TLS options](https://github.com/nodejs/undici/security/advisories/GHSA-w293-vg96-wgc3),
 [Undici private-cache parsing](https://github.com/nodejs/undici/security/advisories/GHSA-4cwx-7wf7-3272)
 and [Sharp/libheif](https://github.com/lovell/sharp/security/advisories/GHSA-rgj7-g3m4-5g8c).
-The same patches address the remaining reported lower-severity Undici alerts.
-Remove the overrides when an intentionally reviewed Cloudflare tooling update
-pins compatible fixed versions itself. The packages belong to development and
-deployment tooling; they are not linked into the S3 firmware. Exact changed
-platform-package licenses and integrity hashes were checked against the npm
-registry before updating the existing tool-only exceptions.
+Those patches also addressed the lower-severity Undici alerts from that review.
+The [October results](evidence/family-ui-security-20261005.json) document
+the earlier patches.
+
+## Reference sources
 
 | Source                                                                                                                                      | Finding used                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |

@@ -42,16 +42,16 @@ authoritative; package metadata alone is an audit aid.
 `.local/dependency-licenses.json` and fails on missing or unreviewed license
 expressions. Optional packages for other platforms use exact published version,
 license and tarball-integrity records in `tools/license-review.json`, verified
-against the npm registry on 2026-10-02, with the Sharp security update rechecked
-on 2026-10-05. A changed version/integrity requires a new
-review. The permissive runtime allowlist is not broadened for build dependencies.
+against the npm registry on 2026-12-19. A change to a reviewed version or
+integrity hash requires a new review. The runtime allowlist remains unchanged.
 
 Two tool-only exception families are present in the actual locked dependency
 tree. [Lightning CSS](https://github.com/parcel-bundler/lightningcss/blob/master/LICENSE)
 1.33.0 and its native platform packages declare MPL-2.0 and are Vite build tools.
-`@img/sharp-libvips-*` 1.3.3 declares LGPL-3.0-or-later; `@img/sharp-wasm32`
-0.35.4 declares `Apache-2.0 AND LGPL-3.0-or-later AND MIT`; the three
-`@img/sharp-win32-*` 0.35.4 packages declare `Apache-2.0 AND LGPL-3.0-or-later`.
+`@img/sharp-libvips-*` 1.3.5 declares LGPL-3.0-or-later.
+`@img/sharp-wasm32` 0.35.6 declares `Apache-2.0 AND LGPL-3.0-or-later AND MIT`.
+The three `@img/sharp-win32-*` 0.35.6 packages declare
+`Apache-2.0 AND LGPL-3.0-or-later`.
 They are image-processing
 tools pulled in by the Cloudflare local/deployment toolchain; they are not used
 by the application Worker, browser or firmware. See the [sharp licensing notice](https://sharp.pixelplumbing.com/#licensing)

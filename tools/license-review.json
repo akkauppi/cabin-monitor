@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-10-05",
+  "reviewed": "2026-12-19",
   "scope": "Exact locked metadata for optional platforms and explicit development-only exceptions. No dependency redistribution is authorized by this file.",
   "packages": {
     "@cloudflare/workerd-darwin-64@1.20260730.1": {
@@ -176,226 +176,256 @@
       "source": "https://registry.npmjs.org/%40esbuild%2Fwin32-x64/0.28.1",
       "development_only_exception": false
     },
-    "@img/sharp-darwin-arm64@0.35.2": {
+    "@img/sharp-darwin-arm64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-eEieHsMksAW4IiO5NzauESRl2D2qz3J/kwUxUrSfV06A93eEaRfMpHXyUb1mAqrR7i8U9A0GRqE9pjn6u1Jjpg==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-darwin-arm64/0.35.2",
+      "integrity": "sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-darwin-arm64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-darwin-x64@0.35.2": {
+    "@img/sharp-darwin-x64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-BaktuGPCeHJMARpodR8jK4uKiZrPAy9WrfQW0sdI37clracq8Bp01AYS3SZgi5FS/y5twa9t4+LIuuxQjqRrWw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-darwin-x64/0.35.2",
+      "integrity": "sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-darwin-x64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-freebsd-wasm32@0.35.2": {
+    "@img/sharp-freebsd-wasm32@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-YoAxdnd8hPUkvLHd3bWY+YA8nw3xM/RyRopYucNsWHVSan8NLVM3X2volsfoRDcXdUJPg6tXahSd7HXPK7lRnw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-freebsd-wasm32/0.35.2",
+      "integrity": "sha512-LJKJXPzEEodPm/sxojGM3Hyw+ZRLEyiGWb7kbFSKp45Myu5z6Nz8AtXvPxRPYLqrovf57fVx2vMJjp8QpyK1kw==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-freebsd-wasm32/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-libvips-darwin-arm64@1.3.3": {
+    "@img/sharp-libvips-darwin-arm64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-suTBPTDGrI9WodccaDdwZItTSaBYASlBk1NSfElSHrUfzu3szG6lvIF58+WiFvnfzuK8ZBFS5zE00PxqxnRiPg==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-darwin-arm64/1.3.3",
+      "integrity": "sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-darwin-arm64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-darwin-x64@1.3.3": {
+    "@img/sharp-libvips-darwin-x64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-FVJZ5mITMobmXIz/hPDTw0EintTW5H3WfrxwLqEqjiIihlu+hVRyGrFQ60xl0Lxn7Bt3zdpevPaQi0HEzqz9fw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-darwin-x64/1.3.3",
+      "integrity": "sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-darwin-x64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-arm@1.3.3": {
+    "@img/sharp-libvips-linux-arm@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-3rbU4vqXXc3hY/OiXdl52xZvT0F1yEngWfvqudtPJg/KkyiaQw2DRsFrNzpmLvfavbwOq3qXn36GP8obHRULQA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-arm/1.3.3",
+      "integrity": "sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-arm/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-arm64@1.3.3": {
+    "@img/sharp-libvips-linux-arm64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-0DaL0A6Xu6sQSQFwe4iVCrKWU2cCTItnRsYsCdxAMm9NF6twAA9BKnoqy4hqz4+azQ0JHuA26qiUKsf1XJ/v5A==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-arm64/1.3.3",
+      "integrity": "sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-arm64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-ppc64@1.3.3": {
+    "@img/sharp-libvips-linux-ppc64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-cdn1OvUBwsXhbC0zSzJnNzf5MZ/mTrobawDvNXBTxe8VtqKAm0sRuEY2Evzovb/w9JMk4TvRxqt1mekSuJz64w==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-ppc64/1.3.3",
+      "integrity": "sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-ppc64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-riscv64@1.3.3": {
+    "@img/sharp-libvips-linux-riscv64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-HjPVx7yKz+0lqdhDlTw1tt90wamBoxhiXpvl1XZpJLiHH4RCJ5yDTqH+VlYPv2fwFs89JFw4c1IexYOcQUi4IQ==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-riscv64/1.3.3",
+      "integrity": "sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-riscv64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-s390x@1.3.3": {
+    "@img/sharp-libvips-linux-s390x@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-neWLh+3yCNThxnfy3c4BbVBeGgt9aftno+XbT56iK28RgeDs3UOFWviLWlUu0bArYVYJaFDK+RRohbicUNCm8Q==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-s390x/1.3.3",
+      "integrity": "sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-s390x/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linux-x64@1.3.3": {
+    "@img/sharp-libvips-linux-x64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-4vKmvAst9nrowcqquKFAyZJUDolUaIp8uRiN0mWFguJ1IplC9/pitXtlnnlU4aa/eJw3J7i67V+pwUL+wZGdsA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-x64/1.3.3",
+      "integrity": "sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linux-x64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linuxmusl-arm64@1.3.3": {
+    "@img/sharp-libvips-linuxmusl-arm64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-Y9kQaLMuNoB0bPYOOdcZMaseNrFpPodIWWMrx+CZyydf2xn68j9WYc6sWWRrDwNkzCQjKYfc68L7jKjGlHMibw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linuxmusl-arm64/1.3.3",
+      "integrity": "sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linuxmusl-arm64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-libvips-linuxmusl-x64@1.3.3": {
+    "@img/sharp-libvips-linuxmusl-x64@1.3.5": {
       "license": "LGPL-3.0-or-later",
-      "integrity": "sha512-fj8Mv0HHfD1Rr+4I68+3agJynxDWtBFgicTbSOb9Bke6pIwzGcJ+RX/yHjmiEGFMCavY/dxvem7MyNaJF+wDiw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linuxmusl-x64/1.3.3",
+      "integrity": "sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-libvips-linuxmusl-x64/1.3.5",
       "development_only_exception": true
     },
-    "@img/sharp-linux-arm@0.35.2": {
+    "@img/sharp-linux-arm@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-SE4kzF2mepn6z+6E7L6lsV8FzuLL6IPQdyX8ZiwROAG/G8td+hP/m7FsFPwidtrF19gvajuC9l6TxAVcsA4S7A==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-arm/0.35.2",
+      "integrity": "sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-arm/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-linux-arm64@0.35.2": {
+    "@img/sharp-linux-arm64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-af12Pnd0ZGu2HfP8NayB0kk6eC/lrfbQE6HlR4jD+34wdJ1Vw9TF6TMn6ZvffT+WgqVsl0hRbmNvz2u/23VmwA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-arm64/0.35.2",
+      "integrity": "sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-arm64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-linux-ppc64@0.35.2": {
+    "@img/sharp-linux-ppc64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-hYSBm7zcNtDCozCxQHYZJiu63b/bXsgRZuOxCIBZsStMM9Vap47iFHdbX4kCvQsblPB/k+clhELpdQJHQLSHvg==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-ppc64/0.35.2",
+      "integrity": "sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-ppc64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-linux-riscv64@0.35.2": {
+    "@img/sharp-linux-riscv64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-qQt0Kc13+Hoan/Awq/qMSQw3L+RI1NCRPgD5cUJ/1WSSmIoysLOc72jlRM3E0OHN9Yr313jgeQ2T+zW+F03QFA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-riscv64/0.35.2",
+      "integrity": "sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-riscv64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-linux-s390x@0.35.2": {
+    "@img/sharp-linux-s390x@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-E4fLLfRPzDLlEeDaTzI98OFLcv++WL5ChLLMwPoVd0CIoZQqupBSNbOisPL5am9XsbQ9T84+iiMpUvbFtkunbA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-s390x/0.35.2",
+      "integrity": "sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-s390x/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-linuxmusl-arm64@0.35.2": {
+    "@img/sharp-linux-x64@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-siWbOW1u6HFnFLrp0waKyW7VEf7jYvcDWdrXEFa8AkdAQgEvuu5Fz8/Y70w9EeqAdwDtfU012BhEHHaDqvQNzg==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-linuxmusl-arm64/0.35.2",
+      "integrity": "sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linux-x64/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-wasm32@0.35.4": {
+    "@img/sharp-linuxmusl-arm64@0.35.6": {
+      "license": "Apache-2.0",
+      "integrity": "sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linuxmusl-arm64/0.35.6",
+      "development_only_exception": false
+    },
+    "@img/sharp-linuxmusl-x64@0.35.6": {
+      "license": "Apache-2.0",
+      "integrity": "sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-linuxmusl-x64/0.35.6",
+      "development_only_exception": false
+    },
+    "@img/sharp-wasm32@0.35.6": {
       "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
-      "integrity": "sha512-zQnl4Kwp7Q6NHsENtU2T/00Zi+w3AQNwz3+UaTyVBy2FpXrzXzGjndpK61onhZjRtRpQXxCTeqw19bVyXOh7jA==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-wasm32/0.35.4",
+      "integrity": "sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-wasm32/0.35.6",
       "development_only_exception": true
     },
-    "@img/sharp-webcontainers-wasm32@0.35.2": {
+    "@img/sharp-webcontainers-wasm32@0.35.6": {
       "license": "Apache-2.0",
-      "integrity": "sha512-QNV27pxs9wpApEiCfvHM1RDoP1w1+2KrUWWDPEhEwg+latvOrfuhWrHWZKwdSFwU6jh3myjw/yOCRsUIuOft3g==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-webcontainers-wasm32/0.35.2",
+      "integrity": "sha512-N7Bw58M1wpNGLdW7i0PQ79Mrp9btFePJEee68kD1ucxBcMbEwbQHGrzClqDZ1S7eNDK5LuSqs661VwW9LilAlA==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-webcontainers-wasm32/0.35.6",
       "development_only_exception": false
     },
-    "@img/sharp-win32-arm64@0.35.4": {
+    "@img/sharp-win32-arm64@0.35.6": {
       "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "integrity": "sha512-iNdlBX9gLVvqe2I3uIJSIKTq6wckP/DYxZtcqxm09x5Gi24DnFBmPAWZmr60ZyYMG0xlzo6goG3670ar+RXvRw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-arm64/0.35.4",
+      "integrity": "sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-arm64/0.35.6",
       "development_only_exception": true
     },
-    "@img/sharp-win32-ia32@0.35.4": {
+    "@img/sharp-win32-ia32@0.35.6": {
       "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "integrity": "sha512-kqRsbaa5CS6KHlpxnN7WhE6vAAugXyZButpRdvDWetlv6Qv4N9WTcrWzF7tXfB9T7MsoadqdI8hmwLq6UlLvtw==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-ia32/0.35.4",
+      "integrity": "sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-ia32/0.35.6",
       "development_only_exception": true
     },
-    "@img/sharp-win32-x64@0.35.4": {
+    "@img/sharp-win32-x64@0.35.6": {
       "license": "Apache-2.0 AND LGPL-3.0-or-later",
-      "integrity": "sha512-XtmnYhBcrORsJ4XJngyzr/EWP0hRZLAZRFaApdKuviyqF78+ylxh2y06ZmtULAMOnObJ3ucpN0AcwSWnMowTRg==",
-      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-x64/0.35.4",
+      "integrity": "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==",
+      "source": "https://registry.npmjs.org/%40img%2Fsharp-win32-x64/0.35.6",
       "development_only_exception": true
     },
-    "@rolldown/binding-android-arm-eabi@1.2.12": {
+    "@rolldown/binding-android-arm-eabi@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-dB/a1214qKfHMXCpgqR4OZT+jS4kTyEXbQGJPqzobt5EwH5rX080pxE37alt3RzvR1bf1Yz/yGqRfrYAxuPw0A==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm-eabi/1.2.12",
+      "integrity": "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm-eabi/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-android-arm64@1.2.12": {
+    "@rolldown/binding-android-arm64@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-7KHFgQ5VJxIHcLlrwrc3Xbds7oTNQT7Pgi9gQCJKrd2VGab/UksIOYp6VD8MzCstGxOKMgNamPwUCfxPdP1OHg==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64/1.2.12",
+      "integrity": "sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-darwin-arm64@1.2.12": {
+    "@rolldown/binding-darwin-arm64@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-3YIhqHD96nA5SaYNRBR16HnGv4oavZvXfD/ayHM+oYZ0WD/8lBAtf6zQua4kEyAvpqrluKXl0lnOBoiNby7x9w==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64/1.2.12",
+      "integrity": "sha512-XoMA2pwCKGTQzUjPgtRwkedH4WmXhdIPKT6l6oOxd1PUbNodGI6DcBekgN7EC//+x3pfBYX/qL1gNmZAqivw5g==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-darwin-x64@1.2.12": {
+    "@rolldown/binding-darwin-x64@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-UuuJ35MFw4gmFOrE9pEqIV+K3syIKveph+Qc1/ljHZVdoDW4pz/JHR/eMVom+TZGl/5OOvGJOWaOCVt3ZfqhxA==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64/1.2.12",
+      "integrity": "sha512-zo8EsSSwMZCY/e+fRnGaX02YGgvJD0yvhNi/9hpGPA2MJ9ZF8dPCw75UGfpI6OpQ/myR/dIYmogRvqiZD0TrXg==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-freebsd-x64@1.2.12": {
+    "@rolldown/binding-freebsd-x64@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-uMvssit0a4W+/7D8CbHUvG719mH3R2jwXAlh/XcPvuHTE0g++LymF88DCGNX0HM2rBOn0xrzgXktIB6fLSJBTQ==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64/1.2.12",
+      "integrity": "sha512-O8ISAOfI1nj7AuBPd30FSF47z7f7lzlk5poQVGgiikvQuGEBFYvW8ki+UEnT+YJPnNGjQzn304klt4O9FUE7mA==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-linux-arm-gnueabihf@1.2.12": {
+    "@rolldown/binding-linux-arm-gnueabihf@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-XcFu0R0xWnwzSf4IQgFH1rJIckPN1pLy2R+4r9IDB7Yfu/ys9cVqfa4pBrMHj7a3gl8mIR4nRNPg0e5IvEVs6g==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf/1.2.12",
+      "integrity": "sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-linux-arm64-gnu@1.2.12": {
+    "@rolldown/binding-linux-arm64-gnu@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-260UrKgn8tz39ak+SMDOirKzr7V04M9dWPw5llW00SwBivCZoWcRBKV1d8cXnRkUmSZA3BdiUmBHWk7734Ulpw==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu/1.2.12",
+      "integrity": "sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-linux-arm64-musl@1.2.12": {
+    "@rolldown/binding-linux-arm64-musl@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-5YK1I9SqDkbPgc1IA8BgDl34suqUS2q0KWnBrirm0E51YjOs6eo6dV6jbQfNE/argHRSvd0QUGgtpIoYx+WWpw==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl/1.2.12",
+      "integrity": "sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-linux-ppc64-gnu@1.2.12": {
+    "@rolldown/binding-linux-ppc64-gnu@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-Rkcrmp7eFRg74yL5fXEU91JEWbdEPLevWwGtXpmhbjlD1StScbWTmO94Bhly+Mo+ketKYkdmM1vNUKeWSlx8cQ==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu/1.2.12",
+      "integrity": "sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-linux-s390x-gnu@1.2.12": {
+    "@rolldown/binding-linux-s390x-gnu@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-qvK4DuAsQc2BSjlx+Xr+IzOIvvxbGZqxFwdWfG6F518Erj0GGISyQbJ6pIappnOxlNPzNHvo/L0BwB30GZ+zVw==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu/1.2.12",
+      "integrity": "sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-openharmony-arm64@1.2.12": {
+    "@rolldown/binding-linux-x64-gnu@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-xtX61xg4LKPkPWilZU1ynKClz5Gj4bf74LML4r3eVLWumKnGjoEr1OSHQhMdbBDoYTi+yjrujvpZe2pUnqCrrA==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64/1.2.12",
+      "integrity": "sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-gnu/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-win32-arm64-msvc@1.2.12": {
+    "@rolldown/binding-linux-x64-musl@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-At7fPB6PCaIjzgIhEZFxuT+BBFqiQibJDT4d3PhiR3f4E7bbMZF4aKblbFfEM3sETRDd1YiQx/+U/g/B/ou5Ew==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc/1.2.12",
+      "integrity": "sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-musl/1.2.19",
       "development_only_exception": false
     },
-    "@rolldown/binding-win32-x64-msvc@1.2.12": {
+    "@rolldown/binding-openharmony-arm64@1.2.19": {
       "license": "MIT",
-      "integrity": "sha512-WIw2haVKwjuYdXkHaoC0mF8Le71TuCBxjrdKqLbJGctbBABj+ClfmNvtbOnzpq3RokNo5+V1qhtSzJyXorsklQ==",
-      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-x64-msvc/1.2.12",
+      "integrity": "sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64/1.2.19",
+      "development_only_exception": false
+    },
+    "@rolldown/binding-wasm32-wasi@1.2.19": {
+      "license": "MIT",
+      "integrity": "sha512-7EH+skOsl5qpWnK0vzamgJFhOv1cwxQpsxm8tI883K9fur5c27p8q87fzEO6BbBPabA2/+s/zR63/pLc137iOg==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-wasm32-wasi/1.2.19",
+      "development_only_exception": false
+    },
+    "@rolldown/binding-win32-arm64-msvc@1.2.19": {
+      "license": "MIT",
+      "integrity": "sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc/1.2.19",
+      "development_only_exception": false
+    },
+    "@rolldown/binding-win32-x64-msvc@1.2.19": {
+      "license": "MIT",
+      "integrity": "sha512-y/sqRRc6d7hECzOFc5n3LSeqctmIp9mMjY1Kq4s14uLPd/LZ4z7i1zrW6fMtp2mPeuQIC4e6ULMcwQzMomqQag==",
+      "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-x64-msvc/1.2.19",
       "development_only_exception": false
     },
     "fsevents@2.3.3": {
