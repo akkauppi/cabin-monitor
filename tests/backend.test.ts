@@ -1644,6 +1644,114 @@ test('bounded cleanup resumes after interruption, pins old current values and ag
   assert.equal((await retentionPolicy(db, 'site-demo')).detailDays, 7);
 });
 
+test('cleanup bounds the outer deletes by expiry even when all stored keys are still live', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const sensor = (await getCurrent(db, 'site-demo')).sensors[0].id;
+  const series = `WITH RECURSIVE n(i) AS (
+    SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<2048)`;
+  await db.batch([
+    db
+      .prepare(
+        `${series} INSERT INTO observation_receipts
+         SELECT 'gateway-demo',printf('%032x',i),'synthetic',?+i FROM n`,
+      )
+      .bind(now),
+    ...['hour', 'day'].map((period) =>
+      db
+        .prepare(
+          `${series} INSERT INTO history_rollups
+           SELECT ?1,?2,?3,?4-i*?5,?4-(i-1)*?5,?4-i*?5,?4-i*?5,
+                  1,1,2,2,2,1,40,40,40 FROM n`,
+        )
+        .bind(
+          sensor,
+          period,
+          period === 'hour' ? 'UTC' : 'Europe/Helsinki',
+          now,
+          period === 'hour' ? 3600 : 86400,
+        ),
+    ),
+  ]);
+
+  // The local planner can choose a cheap primary-key lookup even when D1
+  // would scan the target index. Check the outer range as well as row cost.
+  const plans: D1PreparedStatement[] = [];
+  let reads = 0;
+  const measured = {
+    prepare(sql: string) {
+      const statement = db.prepare(sql);
+      if (!/^DELETE FROM (observation_receipts|history_rollups)\b/.test(sql))
+        return statement;
+      return {
+        bind(...args: unknown[]) {
+          plans.push(db.prepare('EXPLAIN QUERY PLAN ' + sql).bind(...args));
+          return statement.bind(...args);
+        },
+      };
+    },
+    async batch<T>(statements: D1PreparedStatement[]) {
+      const results = await db.batch<T>(statements);
+      for (const result of results) reads += result.meta.rows_read;
+      return results;
+    },
+  } as D1Database;
+  assert.deepEqual(
+    await cleanupStorage(measured, 'site-demo', undefined, now),
+    {
+      details: 0,
+      receipts: 0,
+      hours: 0,
+      days: 0,
+    },
+  );
+  assert.ok(reads < 100, `idle cleanup read ${reads} rows`);
+  assert.equal(plans.length, 3);
+  for (const { results } of await db.batch<{ detail: string }>(plans)) {
+    assert.match(
+      results[0].detail,
+      /^SEARCH (?:observation_receipts .*expires_at<|history_rollups .*period=.*bucket_end<)/,
+    );
+  }
+});
+
+test('receipt expiry keeps the exact cutoff and other sites and resumes after 400 keys', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  await db.batch([
+    db.prepare("INSERT INTO sites(id,name) VALUES('other','Other test site')"),
+    db.prepare(
+      "INSERT INTO gateways(id,site_id,token_hash) VALUES('other','other',hex(zeroblob(32)))",
+    ),
+    db
+      .prepare(
+        `WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<=?1)
+         INSERT INTO observation_receipts SELECT 'gateway-demo',printf('%032x',i),'synthetic',?2-i FROM n`,
+      )
+      .bind(RETENTION.batchSize, now),
+    db
+      .prepare(
+        "INSERT INTO observation_receipts VALUES('other','other','synthetic',?)",
+      )
+      .bind(now - 1000),
+  ]);
+  const run = () => cleanupStorage(db, 'site-demo', undefined, now);
+  assert.equal((await run()).receipts, RETENTION.batchSize);
+  assert.equal((await run()).receipts, 1);
+  assert.equal((await run()).receipts, 0);
+  assert.deepEqual(
+    (
+      await db
+        .prepare(
+          'SELECT gateway_id,expires_at FROM observation_receipts ORDER BY gateway_id',
+        )
+        .all()
+    ).results,
+    [
+      { gateway_id: 'gateway-demo', expires_at: now },
+      { gateway_id: 'other', expires_at: now - 1000 },
+    ],
+  );
+});
+
 test('five-year hourly and ten-year daily boundaries cannot be shortened by manual cleanup', async () => {
   const now = Math.floor(Date.now() / 1000);
   const id = (await getCurrent(db, 'site-demo')).sensors[0].id;

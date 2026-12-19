@@ -1,6 +1,17 @@
 # Current status
 
-Updated **5 October 2026**. This page describes the current implementation and latest verified deployment. Dated JSON under `docs/evidence/` preserves earlier results; older artifacts are historical, not the current release.
+Updated **19 December 2026**. Each deployment snapshot describes the system on its verification date. Dated results are in [docs/evidence](docs/evidence/).
+
+## Gateway D1 cleanup, 19 December 2026
+
+Scheduled cleanup now uses expiry indexes for both the key lookup and the
+outer deletion of replay receipts, hourly summaries and daily summaries.
+The retention periods, site boundaries and 400-row batch limits are unchanged.
+
+In a local test with no expired records, the three statements together read
+nine rows with either 190 or 835,500 stored records. An expiry backlog can
+increase reads. See the [synthetic results](docs/evidence/retention-20261219.json)
+and [query plan checks](docs/history-storage.md#checking-d1-reads-during-cleanup).
 
 ## Running installation
 

@@ -165,8 +165,7 @@ API; the owner endpoint requires verified admin identity, same origin, mutation
 header and an explicit confirmation body.
 
 Each transaction removes at most 400 detail rows, 400 expired receipts, 400 old
-hours and 400 old days. It rotates sites by last maintenance time. Indexed
-expiry seeks avoid scanning years of history on every scheduled run. Summary
+hours and 400 old days. It rotates sites by last maintenance time. Summary
 verification happens again inside the delete statement. A dated, nonempty
 source must have server-generated calendar metadata (which is written in the
 aggregation transaction), both saved buckets, sufficient sample/metric counts,
@@ -196,6 +195,29 @@ allocated database size. Small replay receipts remain temporarily, and SQLite
 can reuse freed pages for subsequent writes. Storage totals come from D1's
 `size_after` metadata. No `VACUUM`, database reset or destructive summary option
 is exposed.
+
+### Checking D1 reads during cleanup
+
+The 400-row limit bounds deletions. D1 also counts the rows examined to find
+them. Keep the expiry condition and index on **both** the outer `DELETE` and
+the subquery that selects keys for replay receipts, hours and days. The two
+levels share the same cutoff parameter. The subquery still enforces the site,
+batch size, ordering and any required daily coverage.
+
+When checking a release, run `EXPLAIN QUERY PLAN` on the three statements.
+The first step for receipts should search `observation_receipts_expiry` by
+`expires_at`. Each summary delete should search `history_rollups_expiry` by
+`period` and `bucket_end`. A `SCAN` can walk the entire index even when
+the inner search returns no keys. The local planner can choose a different
+plan from production.
+
+Compare complete five-minute intervals in D1 Row Metrics with successful
+gateway cron runs and incoming observations. A low read count alone can also
+mean that requests are failing. Use Query Insights to identify expensive SQL.
+Individual query figures can be sampled. The number of expired records,
+other sites and a cleanup backlog can all affect the cost of a run.
+See the [19 December investigation](evidence/retention-20261219.json) and
+[Cloudflare's metrics guide](https://developers.cloudflare.com/d1/observability/metrics-analytics/).
 
 ## Five-sensor capacity
 

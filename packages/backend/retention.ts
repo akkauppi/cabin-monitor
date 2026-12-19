@@ -142,16 +142,21 @@ export async function cleanupStorage(
       ORDER BY COALESCE(o.observed_at,o.window_end,o.received_at),o.sensor_id,o.rowid LIMIT ?3) RETURNING record_id`,
       )
       .bind(siteId, cutoff, RETENTION.batchSize),
+    // Bound the outer deletes too. D1 can scan the entire target index
+    // for a composite IN even when the indexed subquery finds no keys.
     db
       .prepare(
-        `DELETE FROM observation_receipts WHERE (gateway_id,record_id) IN (
-      SELECT gateway_id,record_id FROM observation_receipts INDEXED BY observation_receipts_expiry WHERE expires_at<? AND gateway_id IN (SELECT id FROM gateways WHERE site_id=?)
-      ORDER BY expires_at LIMIT ?) RETURNING record_id`,
+        `DELETE FROM observation_receipts INDEXED BY observation_receipts_expiry
+      WHERE expires_at<?1 AND (gateway_id,record_id) IN (
+      SELECT gateway_id,record_id FROM observation_receipts INDEXED BY observation_receipts_expiry
+      WHERE expires_at<?1 AND gateway_id IN (SELECT id FROM gateways WHERE site_id=?2)
+      ORDER BY expires_at LIMIT ?3) RETURNING record_id`,
       )
       .bind(now, siteId, RETENTION.batchSize),
     db
       .prepare(
-        `DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (
+        `DELETE FROM history_rollups INDEXED BY history_rollups_expiry
+      WHERE period='hour' AND bucket_end<=?2 AND (sensor_id,period,timezone,bucket_at) IN (
       SELECT h.sensor_id,h.period,h.timezone,h.bucket_at FROM history_rollups h INDEXED BY history_rollups_expiry
       WHERE h.sensor_id IN (SELECT id FROM sensors WHERE site_id=?1) AND h.period='hour' AND h.bucket_end<=?2
       AND (h.bucket_end<=?3 OR (
@@ -167,9 +172,11 @@ export async function cleanupStorage(
       ),
     db
       .prepare(
-        `DELETE FROM history_rollups WHERE (sensor_id,period,timezone,bucket_at) IN (
-      SELECT sensor_id,period,timezone,bucket_at FROM history_rollups INDEXED BY history_rollups_expiry WHERE sensor_id IN (SELECT id FROM sensors WHERE site_id=?)
-      AND period='day' AND bucket_end<=? ORDER BY bucket_at LIMIT ?) RETURNING bucket_at`,
+        `DELETE FROM history_rollups INDEXED BY history_rollups_expiry
+      WHERE period='day' AND bucket_end<=?2 AND (sensor_id,period,timezone,bucket_at) IN (
+      SELECT sensor_id,period,timezone,bucket_at FROM history_rollups INDEXED BY history_rollups_expiry
+      WHERE sensor_id IN (SELECT id FROM sensors WHERE site_id=?1)
+      AND period='day' AND bucket_end<=?2 ORDER BY bucket_at LIMIT ?3) RETURNING bucket_at`,
       )
       .bind(siteId, policy.dailyBefore, RETENTION.batchSize),
   ]);

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-19",
+  "scope": "Gateway cleanup of replay receipts and hourly and daily summaries",
+  "base_commit": "50b40b7",
+  "environment": {
+    "node": "24.15.0",
+    "miniflare": "4.20260730.0",
+    "workerd": "1.20260730.1",
+    "data": "Synthetic records in a local D1 database"
+  },
+  "regression_tests": {
+    "command": "npm test",
+    "passed": 73,
+    "idle_cleanup": "With 2,048 live records per table or period, all three outer deletes used expiry range searches and the cleanup batch read fewer than 100 rows.",
+    "receipt_expiry": "Successive runs deleted 400, 1 and 0 receipts. A receipt at the exact cutoff and an expired receipt from another site survived."
+  },
+  "scale_check": {
+    "method": "Run the three DELETE statements from the gateway bundle built with npm run build against a single synthetic site. Sum rows_read from the three D1 results.",
+    "idle": [
+      {
+        "receipts": 100,
+        "hours": 80,
+        "days": 10,
+        "rows_read": 9,
+        "rows_written": 0
+      },
+      {
+        "receipts": 86400,
+        "hours": 219600,
+        "days": 18300,
+        "rows_read": 9,
+        "rows_written": 0
+      },
+      {
+        "receipts": 597600,
+        "hours": 219600,
+        "days": 18300,
+        "rows_read": 9,
+        "rows_written": 0
+      }
+    ],
+    "expiry": "When 25 more receipts expired, the three statements read 109 rows and deleted 25 receipts.",
+    "limits": "These figures exclude other scheduled work. Query plans, expired records, backlogs and other sites can affect production reads."
+  }
+}
